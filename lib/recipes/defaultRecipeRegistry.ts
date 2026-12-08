@@ -16,7 +16,7 @@ import {
 } from "../../data/yongNeoSwitchDefault.ts";
 import type { Recipe } from "../types/defaultRecipe.ts";
 
-export const defaultRecipeCatalogVersion = "2026-09-01.1" as const;
+export const defaultRecipeCatalogVersion = "2026-12-09.1" as const;
 
 export type DefaultRecipeRegistryEntry = Readonly<{
   recipe: Recipe;
