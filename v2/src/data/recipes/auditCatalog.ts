@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.15";
+const revision = "audit-2026-12-11.16";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
@@ -86,23 +86,24 @@ const jis484:Recipe={
   notes:["사용자 제공 스크립트 캡처에서 15g·96℃·40–80–40g·0:00/1:00/2:00·2:40~3:00 드리퍼 분리·HOT 후가수100g·ICE 서버 얼음 약100g 확인. 2:50은 앱 목표 범위의 중앙값. 실제 드리퍼 분리 후 가수하며 완전 배수는 필수 조건이 아님.","선택적으로 첫 푸어 후 드리퍼를 가볍게 원형으로 돌리고, 추출 대기 중 종이 필터 등으로 덮을 수 있음. 필수 교반이나 덮개 단계로 강제하지 않음.","캡처에는 영상 ID가 표시되지 않으므로 기존 2/14 및 2/21 영상 중 어느 영상인지 미확인. 드리퍼 Steadfast 및 약배전~강배전은 이전 공식 설명란 근거 유지. 핵심 실행 조건은 확인 완료, 원본 분쇄도는 미확인으로 유지하며 C40 25클릭 등 2차 자료값을 공식값으로 승격하지 않음. 2022 원형의 40–80–40g 자료는 2026년 15g 버전의 직접 시연 근거는 아님.","ICE는 서버에 얼음 약 100g을 먼저 넣고 같은 추출 진행. 별도 레시피 등록은 보류."],
   sources:[jis484Transcript,jis484Official,jis484Short,evidence("https://www.youtube.com/watch?v=OzSZU_psTxY","2021-02-07 공식 2인분 243 설명란에서 원형 40–80–40g 언급","confirmed","원형 명칭 확인용; 2026 15g 수치의 직접 근거 아님"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=524872","영상 설명 재인용: 15g, 484, HOT 후가수100g"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=712535","사용 도구·영상 링크 재인용"),evidence("https://goutte.me/recipes/484-15g-yuoloe","2차 전사: 40–80–40g, 96℃, 추출 2:50; 기존 수치와 충돌","partial","이번 재접속 제한. 이전 조사 기록이며 원본 확인 필요"),evidence("https://lounge.eoseye.com/STORIES/20221123.html","2022-11-23 룰커피 협업 매장: 20g 원형 40–80–40g 사용","partial","원형 확인용; 2026년 저도징 버전의 수치 증명 아님")]
 };
+const alphaTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-스크립트--용챔-라이트로스트-15g-new-2026-12-11","사용자 제공 용챔 알파 전체 스크립트 검토 기록","confirmed","0:08–0:44 라이트~미디엄라이트 및 호환; 1:13–2:06 린싱·23/26클릭; 2:23–3:50 15g/230g·92~93℃·40초 뜸; 4:00–5:27 푸어·가변 배수·2:30 실연; 7:05–7:24 향미 적용. 영상 ID 자체는 제공 텍스트에 없음.");
 const yongSource=alphaDirect;
-const yongSecondary=evidence("https://goutte.me/recipes/15g-new-ver-hario-alpha-zs3vra","영상 기반 2차 자료: 230g 추출, 선택 가수10g, 2:30 종료, C40 23클릭","partial","추출 과정 및 그라인더 환산");
+const yongSecondary=evidence("https://goutte.me/recipes/15g-new-ver-hario-alpha-zs3vra","2차 레시피: 추출230g, 취향에 따른 가수10g, 2:30, C40 MK4 23클릭","partial","이번 조회 확인; 가수는 제공 발화에 없음");
 const yongLight:Recipe={
-  id:"yong-light",name:"용챔 라이트로스트 15g",barista:"용챔",brewer:"other",style:"hot",tags:["Hario Alpha"],revision,review:"draft",
-  dose:15,dosePolicy:scalable,water:{brew:230,bypass:10},temperature:{display:"92~93℃",status:"verified"},
-  grind:{original:"EK43 11~11.5 / C40 MK3 25·MK4 23~24클릭 / K-Ultra 6.5~7 (바리스타 직접 제시, 영점 미명시)",references:{
-    encore:{value:{min:14,max:16},basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[alphaDirect,measuredSource,yongSecondary],note:"C40 실측 23·25클릭(24의 양옆)을 Encore 실측과 비교: 최근접 14·16. 체분포 비교로 산출한 기존 시작값 유지. 구뜨 조회 시점별 환산 표시가 달라지므로 정적 원본 확인을 우선함. 실제 배수로 조정."}
-  }},recommendedRoast:{display:"약배전",source:yongSource},
-  timing:{targetSeconds:180,range:{min:150,max:180}},
+  id:"yong-light",name:"용챔 라이트로스트 15g",barista:"용챔",brewer:"other",style:"hot",tags:["Hario Alpha"],revision,review:"confirmed",
+  dose:15,dosePolicy:scalable,water:{brew:230},temperature:{display:"92~93℃",status:"verified"},
+  grind:{original:"Comandante 23클릭(잘 녹지 않는 원두·시연), 농도가 잘 나오는 원두는 26클릭부터 / 이전 설명란 기록: EK43 11~11.5, C40 MK3 25·MK4 23~24클릭, K-Ultra 6.5~7 (영점 미명시·이번 발화 미언급)",references:{
+    encore:{value:{min:14,max:16},basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[alphaTranscript,alphaDirect,measuredSource,yongSecondary],note:"기존 C40 23~25클릭 기준 환산 시작값 유지. 26클릭 권장 조건에 대한 신규 환산 아님. 실제 배수로 조정."}
+  }},recommendedRoast:{display:"약배전",source:alphaTranscript},
+  timing:{targetSeconds:150,note:"알파 세라믹+T90 시연 2:30. 원두에 따라 2분 초반부터 2:50~3분 초반까지 달라질 수 있음. 2:30 강제 종료 아님; 실제 배수 완료 확인."},
   steps:[
-    step("bloom","뜸들이기",0,40,["pour"],"중앙부터 충분히 적시기",40),
-    step("p2","1차 푸어링",40,75,["pour"],"굵고 빠르게",70),
-    step("p3","2차 푸어링",75,105,["pour"],"굵은 물줄기로 빠르게",80),
-    step("p4","3차 푸어링",105,180,["pour"],"가느다란 물줄기로 마무리하고 배수 확인",40),
-    bypassStep(180,10)
-  ],notes:["Hario Alpha 기준. 공식 설명란의 K-Ultra 6.5~7은 영점 미명시로 사용자 비접촉 영점 값과 분리. 후가수 10g은 기본량이며 취향에 따라 더하거나 덜어도 됨. 뜸 40초(35초까지 조정 가능). 다른 드리퍼에는 더 굵게 시작할 수 있음. 영상의 커피에는 비교적 고운 분쇄 사용. 2026-03-14 공식 설명 재인용 및 구뜨에서 0:00/0:40/1:15/1:45, 40/70/80/40g 일치. 2:30은 구뜨 재현 목표이며 기존 2:30~3:00 범위 중 3:00은 현재 자료에서 독립 재확인 불가. 종료 범위와 후가수 공식 발화/화면 확인 전 draft. 기존 u7X9Okb3F4s 연결은 이번 검증에서 확인되지 않아 공식 링크 후보 pBvfOuIn9b8을 추가."],
-  sources:[unreviewed("https://www.youtube.com/watch?v=pBvfOuIn9b8","2026-03-08 및 03-14 게시물에서 확인된 용챔 알파 원본 영상 링크"),yongSource,yongSecondary,unreviewed("https://www.youtube.com/watch?v=u7X9Okb3F4s","이전 등록 링크, 동일 영상 여부 미확인")]
+    step("bloom","뜸들이기",0,40,["pour","wait"],"충분히 적셔 40초 뜸들이기",40),
+    step("p2","1차 푸어링",40,75,["pour"],"굵은 물줄기로 빠른 템포",70),
+    step("p3","2차 푸어링",75,105,["pour"],"가장 굵은 물줄기로 더 빠르게 원을 그리며 주입",80),
+    step("p4","3차 푸어링",105,150,["pour","wait"],"가는 물줄기로 천천히 한 바퀴, 마지막 주입량의 3/4 지점부터 중앙 주입(원본 220→230g). 실제 배수 완료 확인",40)
+  ],
+  notes:["사용자 제공 전체 스크립트에서 15g/230g·92~93℃(시연92℃)·40초 뜸·40/70/80/40g·0/40/75/105초·알파 세라믹+T90 시연 2:30 확인. 발화상 1:15.2 비율은 실제 230/15≈15.33과 차이 있어 물량 기준 계산. 마지막 푸어는 220g까지 원형, 220→230g 중앙. 원두량 변경 시 중앙 주입 전환점도 비례(마지막 푸어의 3/4)한다는 앱 안내이며 공식 별도 도징 가이드는 아님.","린싱 물 50~60g으로 미지근한 정도까지 준비(추출수와 별개). 3:16~3:26의 블룸 도구 언급은 선택 사항이며 정확한 제품명은 확인하지 않아 특정 도구 또는 필수 교반으로 지정하지 않음.","23클릭은 잘 녹지 않는 원두 및 과테말라 타비 시연 기준. 농도가 잘 나오는 커피(발화 예: 에티오피아·케냐)는 26클릭부터 시작 가능. C40 세대별·EK43·K-Ultra 수치는 이전 설명란 검토 기록에 근거하고 이번 발화에는 없음. 사용자 K-Ultra 비접촉 영점으로 환산하지 않음. 기존 Encore 환산은 23~25클릭 조건용으로 유지.","2:30은 시연값으로 무산소 발효 커피는 2분 초반, 에티오피아·케냐·워시드 게이샤 등은 2:50~3분 초반까지 가능하다는 사례. 고정 범위/강제 중단으로 사용하지 않음. 밝은 약배전부터 미디엄라이트에 가까운 커피도 고려한 NEW 레시피, 꽃향·과일 향미가 풍부한 커피에 특히 추천. 다른 드리퍼 호환.","제공 발화에서는 230g 추출 완료 후 저어서 시음하며 가수 10g은 미언급. 이전 설명란 검토 기록 및 현재 구뜨 2차 자료에는 취향에 따른 10g 가수 안내가 있으나 원본 설명란 재접속 실패로 이번 직접 재확인 불가. 필수 가수 단계 제거, 10g은 선택적 참고로만 보존. 35초 뜸 허용도 이전 설명란 기록에만 존재하며 이번 발화의 40초 기준을 유지. 영상 ID 자체는 제공 텍스트에 없고 기존 링크·제목과 내용 일치. 핵심 실행 조건 확인 완료; 기존 운영 사이트 미변경."],
+  sources:[alphaTranscript,unreviewed("https://www.youtube.com/watch?v=pBvfOuIn9b8","기존 등록 알파 원본 링크; 이번 직접 접속 실패"),yongSource,yongSecondary,unreviewed("https://www.youtube.com/watch?v=u7X9Okb3F4s","이전 등록 링크, 동일 영상 여부 미확인")]
 };
 const devilTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--테츠-악마의-레시피-2023-2026-12-11","사용자 제공 악마의 레시피 자막 캡처 검토 기록","confirmed","4:12–5:27 원두량·추천 물량·Comandante 20 및 영점; 8:12–8:54 초반 두 번 합계120g·93℃ 또는 90℃ 이상; 10:32–11:02 온도 약20℃ 낮춤; 12:23–13:52 30초 간격·75℃ 실연·1:15 닫기·1:45 열기; 14:40–15:09 3분 종료 가능·희석. 화면의 영상 ID 및 첫 두 푸어 개별 질량은 직접 확인되지 않음");
 const devil:Recipe={
