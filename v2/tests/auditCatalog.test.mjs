@@ -42,7 +42,9 @@ test("only explicit roast evidence and labeled conversion are populated",()=>{
   assert.equal(ref.basis,"conversion");assert.equal(ref.sources[0].status,"partial");
   assert.deepEqual(ref.value,{min:18,max:20});
   assert.equal(get("yong-light").grind.references["k-ultra-no-rub"],undefined);
-  assert.ok(auditCatalog.every(r=>!r.grind.references.e80));
+  const e80=get("anstar-6888").grind.references.e80;
+  assert.equal(e80.basis,"usage");assert.deepEqual(e80.value,{min:33,max:37});
+  assert.ok(auditCatalog.filter(r=>r.id!=="anstar-6888").every(r=>!r.grind.references.e80));
 });
 test("Hoffmann remains 15/250, 2:00 crust and 2:30 drain; range bypass and ice remain separate",()=>{
   const h=get("hoffmann-clever-water-first");
