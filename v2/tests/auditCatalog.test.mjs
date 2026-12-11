@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditCatalog } from "../src/data/recipes/auditCatalog.ts";
+import { auditCatalog, multiServingCandidates } from "../src/data/recipes/auditCatalog.ts";
 import { validateRecipe, createBrewPlan } from "../src/features/recipes/recipe.ts";
 const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-serving-hot","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","yong-neo-reverse-switch-ice","switch-devil","hoffmann-clever-water-first","jis-clever-1-11"];
 const get=id=>auditCatalog.find(r=>r.id===id);
@@ -303,4 +303,41 @@ test("Jung revision boundaries keep legacy and second-hand parameters out of off
   assert.equal(cl.review,"draft");
   assert.match(cl.notes.join(" "),/95–98℃/);
   assert.match(cl.notes.join(" "),/4–5배/);
+});
+
+test("Yong 180-degree two-serving candidates preserve separate original doses and legacy catalog",()=>{
+  assert.equal(auditCatalog.length,12);
+  assert.equal(multiServingCandidates.length,2);
+  const [h,i]=multiServingCandidates;
+  assert.deepEqual(multiServingCandidates.map(r=>r.id),["yong-reverse-2-serving-hot","yong-reverse-2-serving-ice"]);
+  for(const r of multiServingCandidates){
+    validateRecipe(r);
+    assert.equal(r.review,"draft");
+    assert.equal(r.dosePolicy.type,"fixed");
+    assert.equal(r.temperature.display,"초반 100℃ → 후반 80℃");
+    assert.equal(r.recommendedRoast,undefined);
+    assert.deepEqual(r.grind.references,{});
+    assert.equal(r.steps[0].trigger,"before-extraction");
+    assert.equal(r.steps[0].waterDelta,undefined);
+    assert.deepEqual(r.steps.filter(s=>s.actions.includes("tare")).map(s=>s.start),[0,10]);
+    assert.deepEqual(r.timing.range,{min:210,max:240});
+    assert.throws(()=>createBrewPlan(r,r.dose+1),/Dose outside/);
+    const p=createBrewPlan(r);
+    assert.equal(p.steps.reduce((sum,s)=>sum+(s.waterDelta??0),0),r.water.brew);
+    assert.deepEqual(p.steps.filter(s=>s.actions.includes("tare")).map(s=>s.scaleTarget),[0,0]);
+    assert.equal(p.steps.find(s=>s.id==="p2").scaleTarget,40);
+    assert.equal(p.steps.find(s=>s.id==="p3").scaleTarget,r.water.brew-40);
+    assert.equal(p.steps.at(-1).trigger,"after-extraction");
+  }
+  assert.equal(h.dose,25);assert.equal(i.dose,30);
+  assert.equal(h.water.brew,360);assert.equal(i.water.brew,300);
+  assert.deepEqual(h.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[40,40,280]);
+  assert.deepEqual(i.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[40,40,220]);
+  assert.deepEqual(h.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,40,110]);
+  assert.deepEqual(i.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,40,115]);
+  assert.match(h.steps.find(s=>s.id==="p3").cue,/290g부터 센터 푸어/);
+  assert.equal(h.water.bypass,25);assert.equal(createBrewPlan(h).totalInput,385);
+  assert.match(h.steps.at(-1).cue,/미희석 가능/);
+  assert.equal(i.water.ice,null);assert.equal(createBrewPlan(i).totalInput,null);
+  assert.match(i.notes.join(" "),/238g/);
 });
