@@ -6,7 +6,7 @@ const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-s
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","jis-v60-4-serving-hot","yong-neo-reverse-switch-hot","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","jis-v60-4-serving-hot","jis-484-15g-2026","yong-neo-reverse-switch-hot","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -20,13 +20,14 @@ test("every allowed integer dose reconciles exact cumulative water and pour amou
     }
   }
 });
-test("audit changes stay explicitly provisional, including 484 unknown temp and Anstar transcription",()=>{
+test("484 core parameters verified from supplied transcript; Anstar remains provisional",()=>{
   const a=get("anstar-6888");
   assert.deepEqual(a.steps.map(s=>s.waterDelta),[60,80,80,80]);
   assert.equal(a.temperature.status,"unreviewed");assert.match(a.temperature.display,/92/);
   const j=get("jis-484-15g-2026");
-  assert.equal(j.temperature.status,"unknown");
-  assert.equal(j.review,"draft");
+  assert.equal(j.temperature.status,"verified");
+  assert.equal(j.temperature.display,"96℃");
+  assert.equal(j.review,"confirmed");
   assert.equal(j.brewer,"other");
   assert.deepEqual(j.steps.slice(0,-1).map(s=>s.waterDelta),[40,80,40]);
   assert.deepEqual(j.steps.slice(0,-1).map(s=>s.start),[0,60,120]);
@@ -36,6 +37,16 @@ test("audit changes stay explicitly provisional, including 484 unknown temp and 
   assert.equal(j.recommendedRoast.source.status,"confirmed");
   assert.equal(j.steps.at(-1).trigger,"after-extraction");
   assert.equal(j.steps.at(-1).bypass,100);
+  assert.deepEqual(j.timing.range,{min:160,max:180});
+  assert.equal(j.timing.targetSeconds,170);
+  assert.match(j.steps[2].cue,/40초~1분 뒤 드리퍼 분리/);
+  assert.match(j.steps.at(-1).cue,/드리퍼를 분리한 후/);
+  assert.match(j.notes.join(" "),/선택적으로/);
+  assert.equal(j.grind.original,"공식 분쇄도 미확인");
+  assert.ok(j.sources.some(s=>s.status==="confirmed"&&s.label.includes("스크립트 캡처")));
+  assert.equal(createBrewPlan(j,18).water.brew,192);
+  assert.equal(createBrewPlan(j,18).water.bypass,120);
+  assert.deepEqual(createBrewPlan(j,18).timing.range,{min:160,max:180});
 });
 test("4:6 balanced variant distinct from competition and Devil temperature split unchanged",()=>{
   assert.deepEqual(get("tetsu-46").steps.map(s=>s.waterDelta),[60,60,60,60,60]);
@@ -183,8 +194,9 @@ test("Jung revision boundaries keep legacy and second-hand parameters out of off
   assert.deepEqual(v.steps.slice(0,-1).map(s=>s.waterDelta),[40,60,60,60]);
   assert.match(v.notes.join(" "),/950–1050μm/);
   assert.match(v.notes.join(" "),/C40 26클릭/);
-  assert.equal(j.review,"draft");
-  assert.equal(j.temperature.status,"unknown");
+  assert.equal(j.review,"confirmed");
+  assert.equal(j.temperature.status,"verified");
+  assert.equal(j.temperature.display,"96℃");
   assert.equal(j.grind.original,"공식 분쇄도 미확인");
   assert.ok(j.sources.some(s=>s.url==="https://lounge.eoseye.com/STORIES/20221123.html"&&s.status==="partial"));
   assert.match(j.notes.join(" "),/2026년 15g 버전의 직접 시연 근거는 아님/);
