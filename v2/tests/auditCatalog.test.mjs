@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditCatalog, multiServingCandidates } from "../src/data/recipes/auditCatalog.ts";
+import { auditCatalog, multiServingCandidates, additionalRecipes } from "../src/data/recipes/auditCatalog.ts";
 import { validateRecipe, createBrewPlan } from "../src/features/recipes/recipe.ts";
 const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-serving-hot","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","yong-neo-reverse-switch-ice","switch-devil","hoffmann-clever-water-first","jis-clever-1-11"];
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","tetsu-neo-2026","anstar-6888","jis-v60-4-serving-hot","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","yong-neo-reverse-switch-ice","switch-devil","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-serving-hot","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","yong-neo-reverse-switch-ice","switch-devil","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -273,11 +273,11 @@ test("Neo and Alpha transcripts confirm timelines with source limits",()=>{
 
 test("Jung revision boundaries keep legacy and second-hand parameters out of official fields",()=>{
   const v=get("jis-ver2-hot"), j=get("jis-484-15g-2026"), cl=get("jis-clever-1-11");
-  assert.equal(v.review,"draft");
-  assert.equal(v.grind.original,"공식 분쇄도 미확인");
+  assert.equal(v.review,"confirmed");
+  assert.equal(v.grind.original,"950–1050μm (공식 설명란)");
   assert.equal(v.recommendedRoast,undefined);
-  assert.equal(v.temperature.status,"unknown");
-  assert.equal(v.temperature.display,"공식 온도 미확인");
+  assert.equal(v.temperature.status,"verified");
+  assert.equal(v.temperature.display,"90℃ 이상");
   assert.equal(v.dose,18);
   assert.equal(v.water.brew,220);
   assert.deepEqual(v.water.bypass,{min:60,max:80});
@@ -368,9 +368,43 @@ test("Jung V60 four-serving HOT and ICE stay distinct; excluded recipes do not e
   assert.equal(ice.recommendedRoast,undefined);
   assert.throws(()=>createBrewPlan(ice,ice.dose+1),/Dose outside/);
   assert.ok(ice.sources.some(s=>s.status==="confirmed"&&s.label.includes("합본 자동 전사")));
-  const combined=[...auditCatalog,...multiServingCandidates];
-  assert.equal(combined.length,15);
-  assert.equal(new Set(combined.map(r=>r.id)).size,15);
-  assert.equal(combined.filter(r=>r.review==="confirmed").length,13);
+  const combined=[...auditCatalog,...multiServingCandidates,...additionalRecipes];
+  assert.equal(combined.length,16);
+  assert.equal(new Set(combined.map(r=>r.id)).size,16);
+  assert.equal(combined.filter(r=>r.review==="confirmed").length,15);
   assert.ok(combined.every(r=>r.brewer!=="french-press"&&!r.id.includes("french-press")));
+});
+
+test("Jung Ver2 description confirms HOT and separate ICE with unbounded ice minimum",()=>{
+  const h=get("jis-ver2-hot"), i=additionalRecipes.find(r=>r.id==="jis-ver2-ice");
+  assert.equal(additionalRecipes.length,1);
+  for(const r of [h,i]){
+    validateRecipe(r);
+    assert.equal(r.review,"confirmed");
+    assert.equal(r.groupId,"jis-ver2");
+    assert.equal(r.temperature.display,"90℃ 이상");
+    assert.equal(r.grind.original,"950–1050μm (공식 설명란)");
+    assert.equal(r.recommendedRoast,undefined);
+    assert.ok(r.sources.some(s=>s.status==="confirmed"&&s.label.includes("영상 설명란")));
+    assert.deepEqual(r.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,40,70,100]);
+  }
+  assert.deepEqual(i.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[40,60,60,40]);
+  assert.equal(i.water.brew,200);
+  assert.equal(i.water.bypass,undefined);
+  assert.equal(i.water.ice,null);
+  assert.equal(i.water.iceMinimum,60);
+  assert.equal(i.steps[0].trigger,"before-extraction");
+  assert.equal(i.steps.at(-1).trigger,"after-extraction");
+  assert.match(i.steps.at(-1).cue,/물로 희석하지 않음/);
+  assert.equal(createBrewPlan(i).totalInput,null);
+  assert.equal(createBrewPlan(i,36).water.iceMinimum,120);
+  assert.equal(createBrewPlan(i,10).water.iceMinimum,34);
+  assert.equal(createBrewPlan(i,10).steps[0].iceMinimum,34);
+  for(let dose=8;dose<=40;dose++){
+    const p=createBrewPlan(i,dose);
+    assert.equal(p.steps.reduce((sum,s)=>sum+(s.waterDelta??0),0),p.water.brew);
+    assert.equal(p.water.iceMinimum,Math.ceil(60*dose/18));
+    assert.equal(p.steps[0].iceMinimum,p.water.iceMinimum);
+    assert.equal(p.totalInput,null);
+  }
 });
