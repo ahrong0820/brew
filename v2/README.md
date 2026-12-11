@@ -7,7 +7,7 @@
 Node.js 22.13 이상:
 ```sh
 cd v2
-npm install
+npm ci
 npm run dev
 ```
 
@@ -18,7 +18,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-1차 UI에서 직접 의존성 버전은 고정하였다. 별도 npm lockfile은 아직 생성·검증하지 않았으므로 CI 설치는 npm install --no-package-lock으로 수행한다.
+직접 의존성과 전이 의존성은 package-lock.json으로 고정한다. npm ci로 재현 가능한 설치를 수행한다. 2026-12-12 보안 점검에서 Vite 8.0.13 및 Playwright 1.55.0 관련 높은 위험도 경고 두 패키지를 확인해 Vite 8.4.2 / Playwright 1.55.1로 갱신했다. 갱신된 CI 48892712713의 npm audit는 알려진 취약점 0개를 보고했다. 향후 CI에서 전체 및 운영 의존성 감사를 모두 수행하고 경고 발생 시 배포용 빌드 검증을 실패 처리한다. 이는 알려진 npm 취약점 기준이며 전체 앱 보안의 보증은 아니다.
 
 ## 구현 범위
 
@@ -40,4 +40,13 @@ npm run test:browser
 
 ## 다음
 
-의존성 보안 및 lockfile 정비, 기존 사이트와 분리된 테스트 환경, 모바일 실기기 사용성 검증(절전/오디오 실제 동작 포함). 배포·main 병합은 별도 승인 후 진행한다.
+기존 사이트와 분리된 테스트 환경, 모바일 실기기 사용성 검증(절전/오디오 실제 동작 포함). 정식 배포·main 병합은 별도 승인 후 진행한다.
+
+## 별도 HTTPS 테스트 환경
+
+기존 GitHub Pages 프로젝트의 배포는 main 전용이며 Pages 설정·기존 운영 URL을 변경하지 않는다. v2 전용 독립 사이트에서 시험한다. 이 앱은 정적 SPA로 별도 서버, API 키, DB, 환경변수는 필요하지 않다. Vercel 연결은 선택 가능한 방법이다.
+
+- 별도 Vercel 프로젝트를 생성하고 GitHub 저장소 `ahrong0820/brew`를 연결한다. Root Directory는 `v2`, Production Branch는 `rebuild/v2`를 지정한다(기존 main 배포를 건드리지 않음).
+- `v2/vercel.json`의 framework vite, installCommand npm ci, buildCommand npm run build, outputDirectory dist 설정을 사용한다. 제한적 CSP, MIME 스니핑 방지, Referrer-Policy 및 필요 없는 장치 권한 차단을 포함한다. 실제 호스팅 환경에서 헤더와 화면 유지/알림음을 재검증해야 한다.
+- 별도 호스팅 계정/프로젝트 연결이 완료되기 전에는 공개 테스트 URL이 생성되었다고 간주하지 않는다. 현재 GitHub Actions는 빌드 성공 시 정적 dist 아티팩트를 제공한다. 아티팩트는 호스팅 주소가 아니다.
+- 시험 후 기존 앱을 교체하는 작업은 별도 결정으로 남긴다.
