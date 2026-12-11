@@ -6,7 +6,7 @@ const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-s
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","jis-v60-4-serving-hot"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","jis-v60-4-serving-hot","yong-neo-reverse-switch-hot"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -52,7 +52,7 @@ test("4:6 balanced variant distinct from competition and Devil temperature split
   assert.match(d.temperature.display,/70/);
 });
 test("only explicit roast evidence and labeled conversion are populated",()=>{
-  assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["tetsu-neo-2026","jis-484-15g-2026","yong-light"]);
+  assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["tetsu-neo-2026","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","yong-neo-reverse-switch-ice"]);
   const ref=get("yong-light").grind.references.encore;
   assert.equal(ref.basis,"conversion");assert.ok(ref.sources.some(s=>s.status==="partial"));assert.ok(ref.sources.some(s=>s.status==="confirmed"));
   assert.deepEqual(ref.value,{min:14,max:16});
@@ -100,9 +100,9 @@ test("Jung official four-serving and Clever descriptions preserve verified param
   assert.match(cl.notes.join(" "),/1–4인분/);
 });
 
-test("Anstar and Switch cross-checks do not promote secondary evidence to official confirmation",()=>{
+test("Anstar and Devil remain provisional; Neo Switch parameters use first-party descriptions",()=>{
   const a=get("anstar-6888"), h=get("yong-neo-reverse-switch-hot"), i=get("yong-neo-reverse-switch-ice"), d=get("switch-devil");
-  for(const r of [a,h,i,d]) {
+  for(const r of [a,d]) {
     assert.equal(r.review,"draft");
     assert.equal(r.temperature.status,"unreviewed");
     assert.equal(r.recommendedRoast,undefined);
@@ -115,11 +115,31 @@ test("Anstar and Switch cross-checks do not promote secondary evidence to offici
   assert.deepEqual(h.timing.range,{min:210,max:240});
   assert.deepEqual(i.timing.range,{min:195,max:210});
   assert.equal(i.water.ice,null);
-  assert.match(h.notes.join(" "),/1:00 오픈·1:40 닫기/);
+  assert.equal(h.review,"confirmed");
+  assert.equal(i.review,"draft");
+  for(const [r,url] of [[h,"mEVvv-QWr0A"],[i,"wGPYZ52lCg4"]]){
+    assert.equal(r.temperature.status,"verified");
+    assert.equal(r.temperature.display,"92℃");
+    assert.equal(r.recommendedRoast.display,"약배전");
+    assert.equal(r.recommendedRoast.source.status,"confirmed");
+    assert.ok(r.recommendedRoast.source.url.endsWith(url));
+    assert.match(r.grind.original,/0.5~1 더 곱게/);
+    assert.equal(r.grind.references["k-ultra-no-rub"],undefined);
+    assert.match(r.notes.join(" "),/영점 재설정/);
+  }
+  assert.equal(h.water.bypass,10);
+  assert.equal(h.steps.at(-1).bypass,10);
+  assert.equal(h.steps.at(-1).trigger,"after-extraction");
+  assert.equal(createBrewPlan(h).totalInput,240);
+  assert.equal(createBrewPlan(h,18).water.bypass,12);
+  assert.equal(createBrewPlan(h).steps.find(s=>s.id==="p3").scaleTarget,140);
+  assert.equal(createBrewPlan(i).steps.find(s=>s.id==="p4").scaleTarget,120);
   assert.match(i.notes.join(" "),/180–200g을 원본에 적용하지 않/);
   assert.equal(d.water.brew,280);
   assert.deepEqual(d.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[60,60,160]);
   assert.match(d.temperature.display,/93℃.*70~75℃/);
   assert.match(d.grind.original,/20클릭/);
   assert.ok(d.sources.some(s=>s.url==="https://philocoffea.com/products/145201449"&&s.status==="confirmed"));
+  assert.ok(d.sources.some(s=>s.url.endsWith("gC8K40kZ_6E")&&s.status==="confirmed"));
+  assert.ok(a.sources.some(s=>s.url.endsWith("uZs78TPm7ws")&&s.status==="confirmed"));
 });
