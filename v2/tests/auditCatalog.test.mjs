@@ -99,3 +99,27 @@ test("Jung official four-serving and Clever descriptions preserve verified param
   assert.ok(cl.sources.some(s=>s.status==="confirmed"&&s.url.endsWith("JWHanqQ5MsQ")));
   assert.match(cl.notes.join(" "),/1–4인분/);
 });
+
+test("Anstar and Switch cross-checks do not promote secondary evidence to official confirmation",()=>{
+  const a=get("anstar-6888"), h=get("yong-neo-reverse-switch-hot"), i=get("yong-neo-reverse-switch-ice"), d=get("switch-devil");
+  for(const r of [a,h,i,d]) {
+    assert.equal(r.review,"draft");
+    assert.equal(r.temperature.status,"unreviewed");
+    assert.equal(r.recommendedRoast,undefined);
+  }
+  assert.match(a.grind.original,/EK43 약 14.5/);
+  assert.deepEqual(a.timing.range,{min:130,max:160});
+  assert.match(a.notes.join(" "),/3:20 초과 지양/);
+  assert.deepEqual(h.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[30,30,110,60]);
+  assert.deepEqual(i.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[30,30,60,30]);
+  assert.deepEqual(h.timing.range,{min:210,max:240});
+  assert.deepEqual(i.timing.range,{min:195,max:210});
+  assert.equal(i.water.ice,null);
+  assert.match(h.notes.join(" "),/1:00 오픈·1:40 닫기/);
+  assert.match(i.notes.join(" "),/180–200g을 원본에 적용하지 않/);
+  assert.equal(d.water.brew,280);
+  assert.deepEqual(d.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[60,60,160]);
+  assert.match(d.temperature.display,/93℃.*70~75℃/);
+  assert.match(d.grind.original,/20클릭/);
+  assert.ok(d.sources.some(s=>s.url==="https://philocoffea.com/products/145201449"&&s.status==="confirmed"));
+});
