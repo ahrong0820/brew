@@ -203,3 +203,9 @@ jobs:
           path: test-results
           if-no-files-found: ignore
           retention-days: 3
+
+  v2-preview:
+    name: v2 preview subpath
+    uses: ./.github/workflows/build-v2-preview.yml
+    permissions:
+      contents: read

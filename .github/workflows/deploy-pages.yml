@@ -17,7 +17,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/build-v2-preview.yml
+    permissions:
+      contents: read
   build:
+    needs: preview
     if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -114,6 +120,26 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+      - name: Ensure preview path does not overwrite existing export
+        run: test ! -e out/v2
+
+      - name: Add independently validated v2 preview
+        uses: actions/download-artifact@v8
+        with:
+          name: brew-v2-pages-${{ github.run_id }}
+          path: out/v2
+
+      - name: Verify preview artifact revision
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const marker=JSON.parse(readFileSync('out/v2/deployment.json','utf8'));
+          assert.equal(marker.previewSha,readFileSync('.github/brew-v2-preview.sha','utf8').trim());
+          assert.equal(marker.hostSha,process.env.GITHUB_SHA);
+          assert.ok(readFileSync('out/v2/index.html','utf8').includes('./assets/'));
+          NODE
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
@@ -190,6 +216,7 @@ jobs:
           LIVE_VERIFY_INTERVAL_MS: 5000
         run: |
           node --experimental-strip-types scripts/validate-live-deployment.mjs "$PAGE_URL" "$GITHUB_SHA"
+          node scripts/validate-v2-preview.mjs "$PAGE_URL" "$(tr -d '\r\n' < .github/brew-v2-preview.sha)" "$GITHUB_SHA"
 
       - name: Publish live verification result
         if: always()
@@ -202,7 +229,7 @@ jobs:
 
           if [ "$DEPLOY_OUTCOME" = "success" ] && [ "$VERIFY_OUTCOME" = "success" ]; then
             state="success"
-            description="Stable HTML, assets, deployment markers, and recipe manifest match"
+            description="Stable root and v2 preview verified"
           else
             state="failure"
             description="Deployment propagation or catalog integrity verification failed"
