@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.16";
+const revision = "audit-2026-12-11.17";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
@@ -30,15 +30,16 @@ const neoSource=evidence("https://www.youtube.com/watch?v=k0nsShguOsU","테츠 �
 const neoDetail=evidence("https://pourist.app/en/recipes/tetsu-kasuya-neo-brew","2차 레시피 전사: 20g/300g, 95–96℃, 10회, 3:30","partial","parameters and steps 1–10");
 const neoRoast=evidence("https://yutura.net/channel/110487/video/k0nsShguOsU/","2026-05-25 공식 영상 설명란 보존본: 20g/300g·95~96℃·C40 40~45·약배전 권장·NEO/V60","confirmed","動画概要 [PARAMETERS] [THE BREW / TIMELINE]");
 const neoTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--테츠-neo-10푸어-2026-12-11","사용자 제공 NEO 10푸어 번역 자막 캡처 검토 기록","confirmed","3:27–4:29 비율·분쇄도·온도·10회; 6:03–6:10 약3:30; 12:51–15:52 30g×10·뜸30초·이후15초·시연96℃·마지막2:30·약3:30 배수; 17:17–19:30 분쇄도 비교·약배전·V60 호환; 20:04–21:18 맛 특성. 영상 ID 미표시.");
+const neoJapaneseTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-일본어-전체-스크립트--테츠-neo-10푸어-2026-12-11","사용자 제공 일본어 전체 자동 전사 검토 기록","confirmed","0:00–27:12; 3:25–4:33 기본 조건, 12:51–15:58 실제 추출 안내, 17:17–21:43 시음·분쇄도·배전도·변형, 25:04–26:13 명칭·농도 조절·검증 드리퍼. 자동 전사 일부 오인식, 영상 ID 및 화면 자체 미확인.");
 const auditedNeo:Recipe={
   ...neo,revision,review:"confirmed",
   temperature:{display:"95~96℃",status:"verified"},
-  recommendedRoast:{display:"약배전",source:neoTranscript},
+  recommendedRoast:{display:"약배전",source:neoJapaneseTranscript},
   grind:{...neo.grind,original:"C40 40~45클릭 / 극굵은 분쇄 (40클릭이 안정적인 시작값, 45클릭 시연)"},
   timing:{...neo.timing,note:"약 3:30 배수 완료 목표. 마지막 푸어 2:30 이후 실제 방울이 떨어지는 것이 끝날 때까지 대기."},
   steps:neo.steps.map((s,i)=>({...s,cue:i===0?"첫 물량을 붓고 30초 뜸들이기. 높은 물 온도 유지":i===9?"마지막 물량을 붓고 실제 배수 완료까지 대기(약 3:30 목표)":"15초 간격으로 다음 물량 주입. 드리퍼에 물이 고이지 않고 바로 흐르도록"})),
-  sources:[neoTranscript,neoSource,neoDetail,neoRoast,evidence("https://www.recipio.kr/recipes/gBM6Okve","영상 기반 2차 자료: 30초 뜸, 15초 간격 푸어, 약 3:30 종료","partial","Step 3–4"),evidence("https://www.youtube.com/watch?v=1QLvuh2O7i8","2026-06-06 독립 재현: 30초 뜸 이후 15초 간격, 목표 3:30; 실제 3:10"),evidence("https://neobrew.tmcowork.com/","독립 타이머의 10회 시작 시점 교차대조","partial")],
-  notes:["사용자 제공 번역 자막에서 20g/300g(1:15), C40 40~45클릭, 95~96℃, 30g씩 10회, 첫 뜸 30초 및 이후 15초 간격, 마지막 푸어 2:30, 약 3:30 배수 목표 확인. 0:00/0:30/0:45/1:00/1:15/1:30/1:45/2:00/2:15/2:30 기존 타임라인 유지. 일부 시점은 공식 간격으로 계산. 실제 배수까지 대기하며 3:30 강제 종료 아님.","96℃ 및 C40 45클릭은 영상 시연 조건. 40클릭이 상대적으로 안정적이라는 18:42 설명과 원두에 따라 45클릭은 너무 굵을 수 있다는 17:17~17:25 설명 보존. 온도를 높게 유지하며 물이 드리퍼에 고이지 않고 흐르는 것이 목표.","20g은 소량 주입과 계산의 편의를 위해 권장. 15g/225g도 가능하나 22.5g씩 주입해야 하므로 불편하다는 안내. 원본 비율은 유지하고 앱의 정수 물량 반올림은 별도 구현 정책.","약배전 권장, 강배전은 높은 온도 때문에 적합하지 않을 수 있음. NEO의 리브를 통한 소량 물 분배에 관한 제작자 설명과 일반 V60 호환 명시. 단맛·질감·바디 강조, 상대적으로 산미 강도가 줄어들 수 있으며 원두에 따라 농도가 얇아질 수 있다는 제작자 시음 설명. TDS 약 1.3%에 도달 가능하다는 설명은 보장 또는 고정 목표가 아님. 7~8회 푸어 변형도 언급하나 기본 10회와 분리.","제공 자막 캡처에 영상 ID 미표시. 기존 원본의 챕터/시각 및 공식 설명란과 일치. 영상 화면 직접 재생은 미확인. 개인 K-Ultra 8.5는 별도 개인 설정으로 보존하며 공식 환산값으로 등록하지 않음."]
+  sources:[neoJapaneseTranscript,neoTranscript,neoSource,neoDetail,neoRoast,evidence("https://www.recipio.kr/recipes/gBM6Okve","영상 기반 2차 자료: 30초 뜸, 15초 간격 푸어, 약 3:30 종료","partial","Step 3–4"),evidence("https://www.youtube.com/watch?v=1QLvuh2O7i8","2026-06-06 독립 재현: 30초 뜸 이후 15초 간격, 목표 3:30; 실제 3:10"),evidence("https://neobrew.tmcowork.com/","독립 타이머의 10회 시작 시점 교차대조","partial")],
+  notes:["사용자 제공 번역 자막에서 20g/300g(1:15), C40 40~45클릭, 95~96℃, 30g씩 10회, 첫 뜸 30초 및 이후 15초 간격, 마지막 푸어 2:30, 약 3:30 배수 목표 확인. 0:00/0:30/0:45/1:00/1:15/1:30/1:45/2:00/2:15/2:30 기존 타임라인 유지. 일부 시점은 공식 간격으로 계산. 실제 배수까지 대기하며 3:30 강제 종료 아님.","96℃ 및 C40 45클릭은 영상 시연 조건. 40클릭이 상대적으로 안정적이라는 18:42 설명과 원두에 따라 45클릭은 너무 굵을 수 있다는 17:17~17:25 설명 보존. 온도를 높게 유지하며 물이 드리퍼에 고이지 않고 흐르는 것이 목표.","20g은 소량 주입과 계산의 편의를 위해 권장. 15g/225g도 가능하나 22.5g씩 주입해야 하므로 불편하다는 안내. 원본 비율은 유지하고 앱의 정수 물량 반올림은 별도 구현 정책.","약배전 권장, 강배전은 높은 온도 때문에 적합하지 않을 수 있음. NEO의 리브를 통한 소량 물 분배에 관한 제작자 설명과 일반 V60 호환 명시. 단맛·질감·바디 강조, 상대적으로 산미 강도가 줄어들 수 있으며 원두에 따라 농도가 얇아질 수 있다는 제작자 시음 설명. TDS 약 1.3%에 도달 가능하다는 설명은 보장 또는 고정 목표가 아님. 7~8회 푸어 변형도 언급하나 기본 10회와 분리.","제공 자막 캡처에 영상 ID 미표시. 기존 원본의 챕터/시각 및 공식 설명란과 일치. 영상 화면 직접 재생은 미확인. 개인 K-Ultra 8.5는 별도 개인 설정으로 보존하며 공식 환산값으로 등록하지 않음.","일본어 전체 자동 전사(0:00–27:12)로 핵심 수치 재확인. 25:48~26:04: 농도가 연하면 클릭 수를 줄여 더 곱게 분쇄하거나 추출 중 서버를 움직여 교반을 유도하는 방법을 제안. 자동 전사의 동작 관련 오인식 가능성 때문에 서버 조작의 정확한 방법·횟수는 영상 화면 확인 전 미확정. 필수 스월링·교반 단계로 추가하지 않음.","26:07~26:13: 제작자가 직접 검증한 드리퍼는 V60과 NEO이며 플랫바텀은 당시 미검증. 플랫바텀 사용 금지나 호환 확인으로 해석하지 않음. 25:04~25:43 명칭은 제안·논의 단계이며 Neo Brew도 후보. 기존 앱 이름 유지. 21:23~21:43의 7~8회 푸어는 별도 변형 가능성으로만 기록하고 기본 10회 조건을 바꾸지 않음."]
 };
 
 const kasuya46:Recipe={
