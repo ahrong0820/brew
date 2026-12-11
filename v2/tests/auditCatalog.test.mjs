@@ -6,7 +6,7 @@ const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-s
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","tetsu-neo-2026","anstar-6888","jis-v60-4-serving-hot","jis-484-15g-2026","yong-neo-reverse-switch-hot","switch-devil","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","tetsu-neo-2026","anstar-6888","jis-v60-4-serving-hot","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","switch-devil","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -70,7 +70,7 @@ test("only explicit roast evidence and labeled conversion are populated",()=>{
   assert.equal(get("yong-light").temperature.status,"verified");
   assert.equal(get("yong-light").temperature.display,"92~93℃");
   assert.match(get("yong-light").grind.original,/K-Ultra 6.5~7/);
-  assert.equal(get("yong-light").water.bypass,10);
+  assert.equal(get("yong-light").water.bypass,undefined);
   assert.equal(get("hoffmann-clever-water-first").temperature.status,"verified");
   assert.deepEqual(get("hoffmann-clever-water-first").timing.range,{min:195,max:225});
   assert.deepEqual(get("tetsu-46").grind.references.encore.value,{min:20,max:24});
@@ -200,7 +200,7 @@ test("Anstar, Neo Switch and Devil transcript conditions and evidence boundaries
   assert.ok(a.sources.some(s=>s.url.endsWith("uZs78TPm7ws")&&s.status==="confirmed"));
 });
 
-test("Neo transcript confirms timeline; Alpha retains source limits",()=>{
+test("Neo and Alpha transcripts confirm timelines with source limits",()=>{
   const n=get("tetsu-neo-2026"), a=get("yong-light");
   assert.equal(n.review,"confirmed");
   assert.deepEqual(n.steps.map(s=>s.start),[0,30,45,60,75,90,105,120,135,150]);
@@ -217,12 +217,21 @@ test("Neo transcript confirms timeline; Alpha retains source limits",()=>{
   assert.equal(createBrewPlan(n,15).water.brew,225);
   assert.equal(createBrewPlan(n,15).steps.reduce((sum,s)=>sum+(s.waterDelta??0),0),225);
   assert.deepEqual(createBrewPlan(n,15).grind,n.grind);
-  assert.equal(a.review,"draft");
-  assert.deepEqual(a.steps.slice(0,-1).map(s=>s.start),[0,40,75,105]);
-  assert.deepEqual(a.steps.slice(0,-1).map(s=>s.waterDelta),[40,70,80,40]);
-  assert.equal(a.water.bypass,10);
+  assert.equal(a.review,"confirmed");
+  assert.deepEqual(a.steps.map(s=>s.start),[0,40,75,105]);
+  assert.deepEqual(a.steps.map(s=>s.waterDelta),[40,70,80,40]);
+  assert.equal(a.timing.targetSeconds,150);
+  assert.equal(a.timing.range,undefined);
+  assert.match(a.timing.note,/강제 종료 아님/);
+  assert.match(a.steps.at(-1).cue,/3\/4 지점부터 중앙 주입/);
+  assert.equal(a.water.bypass,undefined);
+  assert.equal(createBrewPlan(a).totalInput,230);
+  assert.equal(createBrewPlan(a,30).totalInput,460);
+  assert.ok(a.steps.every(s=>s.trigger!=="after-extraction"));
+  assert.match(a.grind.original,/26클릭부터/);
+  assert.match(a.notes.join(" "),/가수 10g은 미언급/);
+  assert.ok(a.sources.some(s=>s.status==="confirmed"&&s.label.includes("전체 스크립트")));
   assert.ok(a.sources.some(s=>s.url.endsWith("pBvfOuIn9b8")&&s.status==="unreviewed"));
-  assert.match(a.notes.join(" "),/3:00은 현재 자료에서 독립 재확인 불가/);
 });
 
 test("Jung revision boundaries keep legacy and second-hand parameters out of official fields",()=>{
