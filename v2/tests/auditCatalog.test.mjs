@@ -369,15 +369,15 @@ test("Jung V60 four-serving HOT and ICE stay distinct; excluded recipes do not e
   assert.throws(()=>createBrewPlan(ice,ice.dose+1),/Dose outside/);
   assert.ok(ice.sources.some(s=>s.status==="confirmed"&&s.label.includes("합본 자동 전사")));
   const combined=[...auditCatalog,...multiServingCandidates,...additionalRecipes];
-  assert.equal(combined.length,16);
-  assert.equal(new Set(combined.map(r=>r.id)).size,16);
+  assert.equal(combined.length,17);
+  assert.equal(new Set(combined.map(r=>r.id)).size,17);
   assert.equal(combined.filter(r=>r.review==="confirmed").length,15);
   assert.ok(combined.every(r=>r.brewer!=="french-press"&&!r.id.includes("french-press")));
 });
 
 test("Jung Ver2 description confirms HOT and separate ICE with unbounded ice minimum",()=>{
   const h=get("jis-ver2-hot"), i=additionalRecipes.find(r=>r.id==="jis-ver2-ice");
-  assert.equal(additionalRecipes.length,1);
+  assert.equal(additionalRecipes.length,2);
   for(const r of [h,i]){
     validateRecipe(r);
     assert.equal(r.review,"confirmed");
@@ -407,4 +407,39 @@ test("Jung Ver2 description confirms HOT and separate ICE with unbounded ice min
     assert.equal(p.steps[0].iceMinimum,p.water.iceMinimum);
     assert.equal(p.totalInput,null);
   }
+});
+
+test("Jung Clever supplied final description preserves unknown temperature and separate ICE plan",()=>{
+  const h=get("jis-clever-1-11"), i=additionalRecipes.find(r=>r.id==="jis-clever-1-11-ice");
+  for(const r of [h,i]){
+    validateRecipe(r);
+    assert.equal(r.review,"draft");
+    assert.equal(r.groupId,"jis-clever-1-11");
+    assert.equal(r.temperature.status,"unknown");
+    assert.equal(r.temperature.display,"공식 온도 미확인");
+    assert.equal(r.recommendedRoast,undefined);
+    assert.match(r.grind.original,/공식 수치 미확인/);
+    assert.ok(r.sources.some(s=>s.status==="confirmed"&&s.label.includes("설명란 및 전체 자동 전사")));
+    assert.deepEqual(r.timing.range,{min:200,max:220});
+    assert.deepEqual(r.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[40,180]);
+    assert.deepEqual(r.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,30]);
+    assert.equal(r.steps.find(s=>s.id==="stir").start,60);
+    assert.equal(r.steps.find(s=>s.id==="drain").start,150);
+    assert.match(r.steps.find(s=>s.id==="drain").cue,/완전히 빠질 때까지/);
+  }
+  assert.deepEqual(h.water.bypass,{min:80,max:100});
+  assert.equal(i.water.ice,100);
+  assert.equal(i.water.bypass,undefined);
+  assert.equal(i.steps[0].trigger,"before-extraction");
+  assert.equal(createBrewPlan(i).totalInput,320);
+  assert.deepEqual(createBrewPlan(i,30).water,{brew:330,ice:150});
+  for(let dose=8;dose<=40;dose++){
+    const p=createBrewPlan(i,dose);
+    assert.equal(p.water.brew,11*dose);
+    assert.equal(p.water.ice,5*dose);
+    assert.equal(p.totalInput,16*dose);
+    assert.equal(p.steps[0].ice,5*dose);
+    assert.deepEqual(p.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[2*dose,9*dose]);
+  }
+  assert.throws(()=>createBrewPlan(i,80),/Dose outside/);
 });
