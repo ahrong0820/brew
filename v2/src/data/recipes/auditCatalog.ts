@@ -7,7 +7,9 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.2";
+const revision = "audit-2026-12-11.3";
+const kasuyaOfficialJA=evidence("https://philocoffea.com/pages/how-to-brew","PHILOCOFFEA 공식 일본어 4:6 기본형","confirmed","4:6 メソッドの詳細・ベーシックな淹れ方・抽出モデル");
+const kasuyaOfficialEN=evidence("https://en.philocoffea.com/en-th/blogs/blog/coffee-brewing-method","PHILOCOFFEA 공식 영문 가이드, 2022-03-07","confirmed","The Water; Timing Each Pour");
 const measuredSource=evidence("https://github.com/daniilr/grinder-converter/tree/f49effab558397126370b66afc8f191436bde897/src/grinders","공개 4구간 체분포 데이터; C40·Encore 실측 행 비교", "partial","comandante-c40.ts, baratza-encore.ts; normalized Bray–Curtis distance");
 const alphaDirect=evidence("https://www.youtube.com/watch?v=u7X9Okb3F4s","용챔 공식 영상 설명란: 온도·권장 배전도·분쇄도·물량·시간","confirmed","추출 레시피 및 분쇄도 가이드");
 const hoffmannTranscript=evidence("https://lilys.ai/en/notes/670082","호프만 원본 발화 전사: 15g/250g, 끓인 직후, 2:00/2:30/약 1분 배수","confirmed","01:38, 03:55–05:44; 영상 직접 재생은 접근 제한");
@@ -19,16 +21,16 @@ const bypassStep=(at:number,amount:NonNullable<Recipe["water"]["bypass"]>):Step 
   ({...step("bypass","HOT 후가수",at,at,["bypass"],"실제 추출 완료 후 농도 조절"),bypass:amount,trigger:"after-extraction"});
 const neoSource=evidence("https://www.youtube.com/watch?v=k0nsShguOsU","테츠 공식 영상 검색 설명: C40 40–45클릭, 10회 푸어");
 const neoDetail=evidence("https://pourist.app/en/recipes/tetsu-kasuya-neo-brew","2차 레시피 전사: 20g/300g, 95–96℃, 10회, 3:30","partial","parameters and steps 1–10");
-const neoRoast=evidence("https://www.reddit.com/r/pourover/comments/1tr6gv6/the_neo_brew_multiplepour_recipe_by_tetsu_kasuya/","공식 설명 재인용 게시물: 약배전 권장","partial");
-const auditedNeo:Recipe={...neo,revision,sources:[neoSource,neoDetail,neoRoast],notes:[...neo.notes,"공식 설명을 재인용한 자료에서 약배전 권장이 확인되나 직접 원문 확보 전 추천 배전도 필드는 보류. 개인 K-Ultra 8.5 사용 사례는 별도 개인 설정으로 관리."]};
+const neoRoast=evidence("https://yutura.net/channel/110487/video/k0nsShguOsU/","2026-05-25 공식 영상 설명란 보존본: 20g/300g·95~96℃·C40 40~45·약배전 권장·NEO/V60","confirmed","動画概要 [PARAMETERS] [THE BREW / TIMELINE]");
+const auditedNeo:Recipe={...neo,revision,temperature:{display:"95~96℃",status:"verified"},recommendedRoast:{display:"약배전",source:neoRoast},sources:[neoSource,neoDetail,neoRoast,evidence("https://www.recipio.kr/recipes/gBM6Okve","영상 기반 2차 자료: 30초 뜸, 15초 간격 푸어, 약 3:30 종료","partial","Step 3–4")],notes:[...neo.notes,"공식 설명란 보존본에서 약배전 권장과 기본 파라미터 확인. 30초 뜸·3:30 종료는 2차 영상 요약에 근거하여 부분 확인 상태. 개인 K-Ultra 8.5는 별도 개인 설정."]};
 
 const kasuya46:Recipe={
-  id:"tetsu-46",name:"테츠 카스야 4:6 기본형",barista:"테츠 카스야",brewer:"v60",style:"hot",revision,review:"draft",
-  dose:20,dosePolicy:scalable,water:{brew:300},temperature:{display:"92℃",status:"unreviewed"},
-  grind:{original:"굵은 분쇄 (4:6 원리)",references:{encore:{value:{min:20,max:24},basis:"usage",calibration:"기본형 Encore 사용 후기; 내부 보정 미확인",sources:[evidence("https://www.reddit.com/r/Coffee/comments/igzw58","4:6 Encore 20 및 24 이상 사용 사례; 60g×5 제안","partial","2020-08-28 댓글")],note:"20 사용자는 50/70 변형, 24 사용자는 약배전 4:6. 균형형에서 검증된 동일 조건 범위는 아니며 시작 탐색용."}}},timing:{targetSeconds:210},
-  steps:pours([0,45,90,135,180],[60,60,60,60,60],210),
-  notes:["균형형 변형(60g×5)으로 기존 ID 보존. 2016 대회 시연은 첫 두 푸어가 50g/70g이며 이 기본형과 동일하지 않음. 다음 푸어는 충분히 배수된 상태에서 시작."],
-  sources:[unreviewed("https://www.youtube.com/watch?v=lJNPp-onikk","기존 등록 공식 해설"),evidence("https://jp.kurasu.kyoto/en/blogs/kurasu-journal/2016-world-brewers-cup-champion-tetsu-kasuya","2016 대회 발표 전사: 20g/300g/92℃ 및 4:6 원리","partial","대회 발표와 마지막 추출 요약"),evidence("https://www.timer.coffee/recipes/v60/tetsu-kasuya-4-6-method/","균형형 60g×5 2차 자료")]
+  id:"tetsu-46",name:"테츠 카스야 4:6 기본형",barista:"테츠 카스야",brewer:"v60",style:"hot",revision,review:"confirmed",
+  dose:20,dosePolicy:scalable,water:{brew:300},temperature:{display:"약배전 약 93℃ / 중배전 약 88℃ / 강배전 약 83℃",status:"verified"},
+  grind:{original:"중굵은~굵은 분쇄 (공식 가이드)",references:{encore:{value:{min:20,max:24},basis:"usage",calibration:"기본형 Encore 사용 후기; 내부 보정 미확인",sources:[evidence("https://www.reddit.com/r/Coffee/comments/igzw58","4:6 Encore 20 및 24 이상 사용 사례; 60g×5 제안","partial","2020-08-28 댓글")],note:"20 사용자는 50/70 변형, 24 사용자는 약배전 4:6. 균형형에서 검증된 동일 조건 범위는 아니며 시작 탐색용."}}},timing:{targetSeconds:210},
+  steps:pours([0,45,90,130,160],[60,60,60,60,60],210),
+  notes:["공식 일본어 기본형(60g×5, 2:10/2:40) 채택. 영문 2022 가이드는 2:15/2:45로 안내하며 온도는 해당 공식 영문 가이드에서 인용. 2016 대회 시연의 50g/70g과 별개. 물이 거의 빠졌을 때 다음 푸어. 강배전에서는 후반 60%를 2회로 나누는 변형도 공식 안내하나 이 레시피는 5푸어 기본형."],
+  sources:[kasuyaOfficialJA,kasuyaOfficialEN,unreviewed("https://www.youtube.com/watch?v=lJNPp-onikk","기존 등록 공식 해설"),evidence("https://jp.kurasu.kyoto/en/blogs/kurasu-journal/2016-world-brewers-cup-champion-tetsu-kasuya","2016 대회 발표 전사: 20g/300g/92℃ 및 4:6 원리","partial","대회 발표와 마지막 추출 요약"),evidence("https://www.timer.coffee/recipes/v60/tetsu-kasuya-4-6-method/","균형형 60g×5 2차 자료")]
 };
 const anstar:Recipe={
   id:"anstar-6888",name:"안스타 6888",barista:"안스타",brewer:"v60",style:"hot",groupId:"anstar-6888",revision,review:"draft",
@@ -51,8 +53,8 @@ const jis484:Recipe={
   dose:15,dosePolicy:scalable,water:{brew:120,bypass:100},temperature:{display:"공식 온도 미확인",status:"unknown"},
   grind:{original:"공식 분쇄도 미확인",references:{}},timing:{targetSeconds:150,note:"기존 앱 170초에는 후가수 20초 포함; 추출 목표와 분리한 임시값"},
   steps:[...pours([0,40,70],[30,60,30],150),bypassStep(150,100)],
-  notes:["기존 앱 30–60–30g은 원본 확인 전 임시 이관값. 영상 설명 재인용의 15g·484·후가수100g만 확인. 기존 92℃ 앱 시작값은 공식값이 아니므로 표시하지 않음. 드리퍼는 영상 설명상 스테드패스트로 언급되어 V60 분류도 재검토 대상."],
-  sources:[unreviewed("https://www.youtube.com/watch?v=Q3CbFCF5CD4","정인성 공식 15g 484 업데이트"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=524872","영상 설명 재인용: 15g, 484, HOT 후가수100g"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=712535","사용 도구·영상 링크 재인용")]
+  notes:["기존 앱 30–60–30g은 원본 확인 전 임시 이관값. 구뜨 전사는 40–80–40g, 0:00/1:00/2:00, 96℃, 추출 2:50, 후가수100g으로 충돌. 원본 직접 확인 전 수치 확정 및 공개 금지. 영상 설명 재인용의 15g·484·후가수100g만 확인. 기존 92℃ 앱 시작값은 공식값이 아니므로 표시하지 않음. 드리퍼는 영상 설명상 스테드패스트로 언급되어 V60 분류도 재검토 대상."],
+  sources:[unreviewed("https://www.youtube.com/watch?v=Q3CbFCF5CD4","정인성 공식 15g 484 업데이트"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=524872","영상 설명 재인용: 15g, 484, HOT 후가수100g"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=712535","사용 도구·영상 링크 재인용"),evidence("https://goutte.me/recipes/484-15g-yuoloe","2차 전사: 40–80–40g, 96℃, 추출 2:50; 기존 수치와 충돌","partial","원본 확인 필요")]
 };
 const yongSource=alphaDirect;
 const yongSecondary=evidence("https://goutte.me/recipes/15g-new-ver-hario-alpha-zs3vra","영상 기반 2차 자료: 230g 추출, 선택 가수10g, C40 23클릭, Encore 환산18–20","partial","추출 과정 및 그라인더 환산");
@@ -81,8 +83,8 @@ const devil:Recipe={
     step("p2","두 번째 여과",30,75,["pour"],"같은 온도의 물로 붓기",60),
     step("p3","침지",75,105,["close","pour"],"밸브를 닫고 약 70℃ 물로 붓기",160),
     step("drain","배수",105,180,["open","wait"],"밸브를 열어 배수 확인")
-  ],notes:["2023~2024 기존 280g 버전. 2025 뉴 하이브리드 300g 버전과 분리. 원본 영상 링크 확보. 2차 자료에는 93℃→75℃도 있어 정확한 온도 범위 확인 필요."],
-  sources:[unreviewed("https://www.youtube.com/watch?v=gC8K40kZ_6E","테츠 원본 영상 (Goutte 링크 확인)"),evidence("https://outpostcoffee.com/blogs/brew-at-home/tetsu-kasuyas-hario-switch-recipe-for-perfect-coffee","로스터리 설명: 60–60–160g, 1:15 닫기, 1:45 열기"),evidence("https://goutte.me/recipes/bb8ftlgkduokbxzabe54","2차 자료: 93→75℃, C40 20클릭; 기존 온도와 충돌")]
+  ],notes:["2023~2024 기존 280g 버전. 2025 공식 설명란에서 투과→침지의 구형과 침지→투과→침지의 개정판이 구별됨. 2025 뉴 하이브리드 300g 버전과 분리. 원본 영상 링크 확보. 2차 자료에는 93℃→75℃도 있어 정확한 온도 범위 확인 필요."],
+  sources:[unreviewed("https://www.youtube.com/watch?v=gC8K40kZ_6E","테츠 원본 영상 (Goutte 링크 확인)"),evidence("https://yutura.net/channel/110487/video/4FeUp_zNiiY/","2025-01-11 개정판 공식 영상 설명란 보존본: 구형·개정판 순서 차이","confirmed","動画概要; 구형의 온도와 타임라인 자체는 미확인"),evidence("https://outpostcoffee.com/blogs/brew-at-home/tetsu-kasuyas-hario-switch-recipe-for-perfect-coffee","로스터리 설명: 60–60–160g, 1:15 닫기, 1:45 열기"),evidence("https://goutte.me/recipes/bb8ftlgkduokbxzabe54","2차 자료: 93→75℃, C40 20클릭; 기존 온도와 충돌")]
 };
 const hoffmann:Recipe={
   id:"hoffmann-clever-water-first",name:"제임스 호프만 클레버 1:16.7",barista:"제임스 호프만",brewer:"clever",style:"hot",revision,review:"draft",
