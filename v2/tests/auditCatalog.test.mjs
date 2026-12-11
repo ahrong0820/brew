@@ -116,6 +116,16 @@ test("Jung official four-serving and Clever descriptions preserve verified param
   assert.deepEqual(cl.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[40,180]);
   assert.deepEqual(cl.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,30]);
   assert.equal(cl.steps.find(s=>s.actions.includes("open")).start,150);
+  assert.deepEqual(cl.steps[0].actions,["add-coffee","close","pour","stir","wait"]);
+  assert.equal(cl.steps.filter(s=>s.actions.includes("stir")).length,2);
+  assert.equal(cl.steps.find(s=>s.id==="stir").start,60);
+  assert.match(cl.steps.find(s=>s.id==="stir").cue,/뚜껑을 닫고/);
+  assert.match(cl.steps.find(s=>s.id==="drain").cue,/완전히 빠질 때까지/);
+  assert.match(cl.timing.note,/실제 배수 완료까지/);
+  assert.match(cl.grind.original,/빠르면 가늘게, 느리면 굵게/);
+  assert.equal(cl.steps.at(-1).trigger,"after-extraction");
+  assert.match(cl.steps.at(-1).cue,/실제 완전 배수 이후/);
+  assert.ok(cl.sources.some(s=>s.status==="confirmed"&&s.label.includes("스크립트 캡처 6장")));
   assert.deepEqual(cl.timing.range,{min:200,max:220});
   assert.deepEqual(createBrewPlan(cl,40).water,{brew:440,bypass:{min:160,max:200}});
   assert.equal(cl.dose,20);
