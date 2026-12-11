@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.21";
+const revision = "audit-2026-12-11.22";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
@@ -66,13 +66,15 @@ const anstar:Recipe={
   sources:[anstarTranscript,evidence("https://www.youtube.com/watch?v=uZs78TPm7ws","안스타 2024-09-16 공식 설명란: 2·4인분 HOT/ICE 소개","confirmed","설명란에 구체적 수치와 배전도 미기재; 상세 파라미터는 영상 확인 필요"),evidence("https://lilys.ai/ko/notes/736817","영상 자동 상세 요약: 92℃, 1000–1100μm, EK43 14.5, 목표 시간 및 배전도","partial","1.1 [16–19], 1.2 [37–55,81–116], 1.3 [149–190]; 숫자 오류 있어 원본 확인 필요"),evidence("https://inflfeed.com/ko/creators/creator-d133e99935e35a1a","2024-09-16 영상 요약: 20g/300g, 92℃, 약배전~중배전 권장","partial","2·4인분 영상 항목"),evidence("https://ohou.se/productions/3433921/used_card?selected_id=1006469535","사용자 추출기록: 60–80–80–80g, 92℃")]
 };
 const ver2Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--국룰-ver-20-2026-12-11","사용자 제공 국룰 Ver 2.0 스크립트 캡처 7장 검토 기록","confirmed","1:06–2:53 HOT 물량·시간·후가수, 2:53–3:52 ICE, 4:09–4:58 배전도 적용 범위·도구; 영상 ID 미표시");
+const ver2Description=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#jung-ver2-description-full-transcript","사용자 제공 국룰 Ver 2.0 영상 설명란 검토 기록","confirmed","18g, HOT 220g/ICE 200g, 90℃ 이상, 950–1050μm, 0/40/70/100초, 2:30–2:50, HOT 60–80g 희석, ICE 물 희석 없음.");
+const ver2FullTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#jung-ver2-description-full-transcript","사용자 제공 국룰 Ver 2.0 전체 자동 전사 검토 기록","confirmed","0:09–1:20 업데이트 및 HOT/ICE; 1:23–2:53 뜸·간격·배수·HOT 70g 선호; 2:53–3:58 ICE 최소60g·얼음컵 이동; 4:09–4:58 적용 원두·드리퍼. 제공 텍스트에 영상 ID 미표시.");
 const ver2:Recipe={
-  id:"jis-ver2-hot",name:"정인성 국룰 Ver 2.0 HOT",barista:"정인성",brewer:"v60",tags:["Steadfast","다양한 드리퍼 호환"],style:"hot",revision,review:"draft",
-  dose:18,dosePolicy:scalable,water:{brew:220,bypass:{min:60,max:80}},temperature:{display:"공식 온도 미확인",status:"unknown"},
-  grind:{original:"공식 분쇄도 미확인",references:{}},timing:{targetSeconds:170,range:{min:150,max:170},note:"일반 배수 완료 2:30~2:50, 느린 경우 3:00 이내. 첫 뜸 40초, 이후 25~30초 간격(앱은 30초 기준)."},
+  id:"jis-ver2-hot",name:"정인성 국룰 Ver 2.0 HOT",barista:"정인성",brewer:"v60",tags:["Steadfast","다양한 드리퍼 호환"],style:"hot",groupId:"jis-ver2",revision,review:"confirmed",
+  dose:18,dosePolicy:scalable,water:{brew:220,bypass:{min:60,max:80}},temperature:{display:"90℃ 이상",status:"verified"},
+  grind:{original:"950–1050μm (공식 설명란)",references:{}},timing:{targetSeconds:170,range:{min:150,max:170},note:"일반 배수 완료 2:30~2:50, 느린 경우 3:00 이내. 첫 뜸 40초, 이후 25~30초 간격(앱은 30초 기준)."},
   steps:[...pours([0,40,70,100],[40,60,60,60],170),{...bypassStep(170,{min:60,max:80}),cue:"실제 배수 완료 후 가수. 표시 범위 중앙값부터 시작하고 맛에 따라 조절"}],
-  notes:["사용자 제공 스크립트에서 HOT 18g·220g·40/60/60/60g·첫 뜸 40초·이후 25~30초 간격·일반 2:30~2:50 배수(느린 경우 3:00 이내) 확인. 0:00/0:40/1:10/1:40은 공식 허용 범위 중 30초 간격을 선택한 앱 기준. 25초 간격도 가능.","HOT 후가수 70g부터 시작 권장(60~80g 범위, 원본 18g 기준). 원두량 변경 시 범위와 중앙값을 비례 적용. 220g은 투입수이며 음료 수율이 아님.","약배전~강배전 모두 적용 가능(4:09~4:25). 특정 배전도 우선 추천이 아니므로 recommendedRoast는 미등록. 룰커피 기준 드리퍼는 Steadfast이며 하리오·칼리타·디셈버·오리가미 등도 가능. 기존 v60 분류는 호환 필터 유지용.","온도 90℃ 이상은 2차 자료, 기존 950–1050μm는 근거 미확인, 양지원 영상의 C40 26클릭 및 EK43s 13.5–14.5는 재현자 수치로만 기록. 원본 자막에 온도 및 구체적인 분쇄도 수치가 없어 공식값 미확인, draft 유지. 분쇄도는 목표 배수 시간에 맞춰 조정.","ICE 18g/200g, 40/60/60/40g, 동일 뜸과 푸어 간격, 서버 얼음 최소 60g 이상(상한 미지정), 추출 후 얼음 섞고 얼음컵에 옮김. 별도 레시피 등록은 보류. 이전 20g 4666과 혼합하지 않음."],
-  sources:[ver2Transcript,unreviewed("https://www.youtube.com/watch?v=i7Q-pvahrXw","정인성 공식 Ver 2.0"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=482301","공식 링크와 제목을 재인용한 게시물"),evidence("https://www.coffimer.com/","18g HOT 개정판 요약"),evidence("https://allsnsrank.com/youtube/video/4LVBUmpNbB8","양지원 바리스타 영상 설명: HOT 타임라인·온도·가수 교차확인","partial","2026-06-01 영상 설명; 정인성의 직접 발화가 아님"),evidence("https://community.unspecialty.com/recipe/c/8830953f-6ec2-47f0-bac1-ffe4c8923f9c","이전 4666 원본(20g, 30초 간격)과의 버전 구별","partial")]
+  notes:["사용자 제공 스크립트에서 HOT 18g·220g·40/60/60/60g·첫 뜸 40초·이후 25~30초 간격·일반 2:30~2:50 배수(느린 경우 3:00 이내) 확인. 0:00/0:40/1:10/1:40은 공식 허용 범위 중 30초 간격을 선택한 앱 기준. 25초 간격도 가능.","HOT 후가수 70g부터 시작 권장(60~80g 범위, 원본 18g 기준). 원두량 변경 시 범위와 중앙값을 비례 적용. 220g은 투입수이며 음료 수율이 아님.","약배전~강배전 모두 적용 가능(4:09~4:25). 특정 배전도 우선 추천이 아니므로 recommendedRoast는 미등록. 룰커피 기준 드리퍼는 Steadfast이며 하리오·칼리타·디셈버·오리가미 등도 가능. 기존 v60 분류는 호환 필터 유지용.","사용자 제공 공식 설명란에서 90℃ 이상 및 950–1050μm, 0:00/0:40/1:10/1:40을 직접 확인. 기존 자막만으로는 온도·분쇄도 미확인이었으나 이번 설명란으로 해결. 양지원 영상의 C40 26클릭 및 EK43s 13.5–14.5는 재현자 수치로만 기록. 분쇄도는 목표 배수 시간에 맞춰 조정. 사용자 영점 기준 및 Encore/E80 신규 환산 없음.","ICE 18g/200g, 40/60/60/40g, 동일 뜸과 푸어 간격, 서버 얼음 최소 60g 이상(상한 미지정), 추출 후 얼음 섞고 얼음컵에 옮김. ICE 별도 레시피 등록. 이전 20g 4666과 혼합하지 않음. 제공 설명란·전사 텍스트에 영상 ID 자체는 없어 기존 영상 링크를 유지하고 영상 화면 직접 확인은 하지 않음."],
+  sources:[ver2Description,ver2FullTranscript,ver2Transcript,unreviewed("https://www.youtube.com/watch?v=i7Q-pvahrXw","정인성 공식 Ver 2.0"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=482301","공식 링크와 제목을 재인용한 게시물"),evidence("https://www.coffimer.com/","18g HOT 개정판 요약"),evidence("https://allsnsrank.com/youtube/video/4LVBUmpNbB8","양지원 바리스타 영상 설명: HOT 타임라인·온도·가수 교차확인","partial","2026-06-01 영상 설명; 정인성의 직접 발화가 아님"),evidence("https://community.unspecialty.com/recipe/c/8830953f-6ec2-47f0-bac1-ffe4c8923f9c","이전 4666 원본(20g, 30초 간격)과의 버전 구별","partial")]
 };
 const jis484:Recipe={
   id:"jis-484-15g-2026",name:"정인성 484 15g (2026)",barista:"정인성",brewer:"other",tags:["Steadfast"],style:"hot",revision,review:"confirmed",
@@ -252,3 +254,16 @@ const jisFourIce:Recipe={
   notes:["사용자 제공 합본 3:41~3:56의 ICE 안내. 동일 50g/550g, 90℃ 이상, 200/200/150g, 1분 간격. 얼음 약300g을 미리 서버에 넣고 그 위에 추출. 후가수 없음. 얼음 포함 명목 투입수850g은 실제 음료 수율이 아님.","V60 02 폴리프로필렌 드리퍼, 1L 서버, 50g 고정. 60g 이상 넘침 가능. 흰 필터 린싱 생략, 갈색 필터 충분히 린싱. 일반 V60보다 약간 굵게; 1009.95μm는 기존 설명란 근거. 특정 추천 배전도 없음. 합본 영상 ID·화면 직접 확인하지 않음."]
 };
 export const multiServingCandidates:readonly Recipe[]=[reverseTwoServing(false),reverseTwoServing(true),jisFourIce];
+
+const ver2Ice:Recipe={
+  ...ver2,id:"jis-ver2-ice",name:"정인성 국룰 Ver 2.0 ICE",style:"iced",
+  water:{brew:200,ice:null,iceMinimum:60},
+  timing:{...ver2.timing,note:"설명란 공통 가이드 2:30~2:50. HOT 발화는 느릴 경우 3:00 이내; ICE 별도 실측 종료 시간은 미제시. 뜸40초, 이후25~30초(앱 기본30초). 실제 배수 확인."},
+  steps:[
+    {...step("ice","서버 얼음 준비",0,0,["ice"],"서버에 최소 표시량 이상의 얼음을 준비. 원본 최대량은 미지정"),ice:null,iceMinimum:60,trigger:"before-extraction"},
+    ...pours([0,40,70,100],[40,60,60,40],170),
+    {...step("finish","얼음 섞고 잔에 옮기기",170,170,["finish"],"실제 배수 완료 후 드리퍼 분리, 서버 얼음과 잘 섞어 얼음컵으로 옮기기. 물로 희석하지 않음"),trigger:"after-extraction"}
+  ],
+  notes:["사용자 제공 공식 설명란·전체 발화에서 18g/200g, 90℃ 이상, 950–1050μm, 40/60/60/40g, 뜸40초 및 이후25~30초 간격(설명란 30초), 공통 2:30~2:50 목표 확인. HOT의 느린 경우3분 이내는 ICE 별도 실측값으로 단정하지 않음.","원본 18g 기준 서버 얼음 최소60g 이상. 최대량 및 최종 얼음컵 추가 얼음 질량 미지정. ice:null과 iceMinimum:60을 분리하고 총 투입량은 미확인 유지. 변경 도징에서 최소량을 비례 올림하는 것은 앱 계산 정책이며 공식 별도 도징 수치 아님. 추출 후 얼음과 잘 섞어 얼음컵에 옮기고 물 희석 없음.","약배전~강배전 모두 적용 가능, 특정 배전도 우선 권장 없음. Steadfast 등 여러 드리퍼 호환. 기존 20g 4666과 구분. 제공 텍스트 영상 ID 및 실제 화면 미확인. 새 분쇄도 환산 없음."]
+};
+export const additionalRecipes:readonly Recipe[]=[ver2Ice];
