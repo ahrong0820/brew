@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.25";
+const revision = "audit-2026-12-11.26";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
@@ -18,6 +18,11 @@ const jisCleverOfficial=evidence("https://www.youtube.com/watch?v=JWHanqQ5MsQ","
 const kasuyaOfficialJA=evidence("https://philocoffea.com/pages/how-to-brew","PHILOCOFFEA 공식 일본어 4:6 기본형","confirmed","4:6 メソッドの詳細・ベーシックな淹れ方・抽出モデル");
 const kasuyaOfficialEN=evidence("https://en.philocoffea.com/en-th/blogs/blog/coffee-brewing-method","PHILOCOFFEA 공식 영문 가이드, 2022-03-07","confirmed","The Water; Timing Each Pour");
 const measuredSource=evidence("https://github.com/daniilr/grinder-converter/tree/f49effab558397126370b66afc8f191436bde897/src/grinders","공개 4구간 체분포 데이터; C40·Encore 실측 행 비교", "partial","comandante-c40.ts, baratza-encore.ts; normalized Bray–Curtis distance");
+// Static estimates from v1 reference profiles, not runtime conversion.
+const legacyCurve=evidence("https://github.com/ahrong0820/brew/blob/main/data/defaultCoffeeProfiles.ts","기존 Brew Desk 모델별 입도 참고 곡선","partial","K-Ultra 비접촉 영점 / 기본형 Encore / E80 제조사 표 기존 기록. E80 원본 제조사 자료 이번 독립 재확인 못함.");
+const legacyCurvePolicy=evidence("https://github.com/ahrong0820/brew/blob/main/docs/grinder-micron-reference.md","기존 참고 곡선 적용 및 영점 기준","partial","K-Ultra와 Encore는 복수 자료 종합 추정, 직접 실측 아님.");
+const personalNeo=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-일본어-전체-스크립트--테츠-neo-10푸어-2026-12-11","기존 프로젝트 개인 K-Ultra 8.5 사용 기록","partial","이전 검토 기록; 바리스타 공식값 아님.");
+const curveRef=(value:NonNullable<Recipe["grind"]["references"]["encore"]>["value"],calibration:string,source:Source,note:string):NonNullable<Recipe["grind"]["references"]["encore"]>=>({value,basis:"conversion",calibration,sources:[source,legacyCurve,legacyCurvePolicy],note});
 const alphaDirect=evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=543097","2026-03-14 공식 설명란 재인용 보존본: 원본 pBvfOuIn9b8, 온도·분쇄도·배전도·푸어 시점","confirmed","원문 재인용에서 확인한 항목에 한함. 영상 직접 재생 불가; 종료 시간·후가수는 별도 자료");
 const hoffmannTranscript=evidence("https://lilys.ai/en/notes/670082","호프만 원본 발화 전사: 15g/250g, 끓인 직후, 2:00/2:30/약 1분 배수","confirmed","01:38, 03:55–04:14 물 먼저·즉시 원두·2분 침지; 04:32–05:44 크러스트·30초 대기·배수; 영상 직접 재생은 접근 제한");
 const step = (id:string,label:string,start:number,end:number,actions:Step["actions"],cue:string,waterDelta?:number):Step =>
@@ -35,11 +40,11 @@ const auditedNeo:Recipe={
   ...neo,revision,review:"confirmed",
   temperature:{display:"95~96℃",status:"verified"},
   recommendedRoast:{display:"약배전",source:neoJapaneseTranscript},
-  grind:{...neo.grind,original:"C40 40~45클릭 / 극굵은 분쇄 (40클릭이 안정적인 시작값, 45클릭 시연)"},
+  grind:{...neo.grind,original:"C40 40~45클릭 / 극굵은 분쇄 (40클릭이 안정적인 시작값, 45클릭 시연)",references:{"k-ultra-no-rub":{value:8.5,basis:"usage",calibration:"사용자 버 비접촉 영점(기존 개인 사용 기록)",sources:[personalNeo],note:"개인 사용값; C40 40~45클릭 환산이 아님. 원두·배수에 따라 조정."}}},
   timing:{...neo.timing,note:"약 3:30 배수 완료 목표. 마지막 푸어 2:30 이후 실제 방울이 떨어지는 것이 끝날 때까지 대기."},
   steps:neo.steps.map((s,i)=>({...s,cue:i===0?"첫 물량을 붓고 30초 뜸들이기. 높은 물 온도 유지":i===9?"마지막 물량을 붓고 실제 배수 완료까지 대기(약 3:30 목표)":"15초 간격으로 다음 물량 주입. 드리퍼에 물이 고이지 않고 바로 흐르도록"})),
   sources:[neoJapaneseTranscript,neoTranscript,neoSource,neoDetail,neoRoast,evidence("https://www.recipio.kr/recipes/gBM6Okve","영상 기반 2차 자료: 30초 뜸, 15초 간격 푸어, 약 3:30 종료","partial","Step 3–4"),evidence("https://www.youtube.com/watch?v=1QLvuh2O7i8","2026-06-06 독립 재현: 30초 뜸 이후 15초 간격, 목표 3:30; 실제 3:10"),evidence("https://neobrew.tmcowork.com/","독립 타이머의 10회 시작 시점 교차대조","partial")],
-  notes:["사용자 제공 번역 자막에서 20g/300g(1:15), C40 40~45클릭, 95~96℃, 30g씩 10회, 첫 뜸 30초 및 이후 15초 간격, 마지막 푸어 2:30, 약 3:30 배수 목표 확인. 0:00/0:30/0:45/1:00/1:15/1:30/1:45/2:00/2:15/2:30 기존 타임라인 유지. 일부 시점은 공식 간격으로 계산. 실제 배수까지 대기하며 3:30 강제 종료 아님.","96℃ 및 C40 45클릭은 영상 시연 조건. 40클릭이 상대적으로 안정적이라는 18:42 설명과 원두에 따라 45클릭은 너무 굵을 수 있다는 17:17~17:25 설명 보존. 온도를 높게 유지하며 물이 드리퍼에 고이지 않고 흐르는 것이 목표.","20g은 소량 주입과 계산의 편의를 위해 권장. 15g/225g도 가능하나 22.5g씩 주입해야 하므로 불편하다는 안내. 원본 비율은 유지하고 앱의 정수 물량 반올림은 별도 구현 정책.","약배전 권장, 강배전은 높은 온도 때문에 적합하지 않을 수 있음. NEO의 리브를 통한 소량 물 분배에 관한 제작자 설명과 일반 V60 호환 명시. 단맛·질감·바디 강조, 상대적으로 산미 강도가 줄어들 수 있으며 원두에 따라 농도가 얇아질 수 있다는 제작자 시음 설명. TDS 약 1.3%에 도달 가능하다는 설명은 보장 또는 고정 목표가 아님. 7~8회 푸어 변형도 언급하나 기본 10회와 분리.","제공 자막 캡처에 영상 ID 미표시. 기존 원본의 챕터/시각 및 공식 설명란과 일치. 영상 화면 직접 재생은 미확인. 개인 K-Ultra 8.5는 별도 개인 설정으로 보존하며 공식 환산값으로 등록하지 않음.","일본어 전체 자동 전사(0:00–27:12)로 핵심 수치 재확인. 25:48~26:04: 농도가 연하면 클릭 수를 줄여 더 곱게 분쇄하거나 추출 중 서버를 움직여 교반을 유도하는 방법을 제안. 자동 전사의 동작 관련 오인식 가능성 때문에 서버 조작의 정확한 방법·횟수는 영상 화면 확인 전 미확정. 필수 스월링·교반 단계로 추가하지 않음.","26:07~26:13: 제작자가 직접 검증한 드리퍼는 V60과 NEO이며 플랫바텀은 당시 미검증. 플랫바텀 사용 금지나 호환 확인으로 해석하지 않음. 25:04~25:43 명칭은 제안·논의 단계이며 Neo Brew도 후보. 기존 앱 이름 유지. 21:23~21:43의 7~8회 푸어는 별도 변형 가능성으로만 기록하고 기본 10회 조건을 바꾸지 않음."]
+  notes:["사용자 제공 번역 자막에서 20g/300g(1:15), C40 40~45클릭, 95~96℃, 30g씩 10회, 첫 뜸 30초 및 이후 15초 간격, 마지막 푸어 2:30, 약 3:30 배수 목표 확인. 0:00/0:30/0:45/1:00/1:15/1:30/1:45/2:00/2:15/2:30 기존 타임라인 유지. 일부 시점은 공식 간격으로 계산. 실제 배수까지 대기하며 3:30 강제 종료 아님.","96℃ 및 C40 45클릭은 영상 시연 조건. 40클릭이 상대적으로 안정적이라는 18:42 설명과 원두에 따라 45클릭은 너무 굵을 수 있다는 17:17~17:25 설명 보존. 온도를 높게 유지하며 물이 드리퍼에 고이지 않고 흐르는 것이 목표.","20g은 소량 주입과 계산의 편의를 위해 권장. 15g/225g도 가능하나 22.5g씩 주입해야 하므로 불편하다는 안내. 원본 비율은 유지하고 앱의 정수 물량 반올림은 별도 구현 정책.","약배전 권장, 강배전은 높은 온도 때문에 적합하지 않을 수 있음. NEO의 리브를 통한 소량 물 분배에 관한 제작자 설명과 일반 V60 호환 명시. 단맛·질감·바디 강조, 상대적으로 산미 강도가 줄어들 수 있으며 원두에 따라 농도가 얇아질 수 있다는 제작자 시음 설명. TDS 약 1.3%에 도달 가능하다는 설명은 보장 또는 고정 목표가 아님. 7~8회 푸어 변형도 언급하나 기본 10회와 분리.","제공 자막 캡처에 영상 ID 미표시. 기존 원본의 챕터/시각 및 공식 설명란과 일치. 영상 화면 직접 재생은 미확인. 개인 K-Ultra 8.5는 개인 사용값으로 보존하며 공식 환산값으로 취급하지 않음.","일본어 전체 자동 전사(0:00–27:12)로 핵심 수치 재확인. 25:48~26:04: 농도가 연하면 클릭 수를 줄여 더 곱게 분쇄하거나 추출 중 서버를 움직여 교반을 유도하는 방법을 제안. 자동 전사의 동작 관련 오인식 가능성 때문에 서버 조작의 정확한 방법·횟수는 영상 화면 확인 전 미확정. 필수 스월링·교반 단계로 추가하지 않음.","26:07~26:13: 제작자가 직접 검증한 드리퍼는 V60과 NEO이며 플랫바텀은 당시 미검증. 플랫바텀 사용 금지나 호환 확인으로 해석하지 않음. 25:04~25:43 명칭은 제안·논의 단계이며 Neo Brew도 후보. 기존 앱 이름 유지. 21:23~21:43의 7~8회 푸어는 별도 변형 가능성으로만 기록하고 기본 10회 조건을 바꾸지 않음."]
 };
 
 const kasuya46:Recipe={
@@ -55,7 +60,7 @@ const anstar:Recipe={
   id:"anstar-6888",name:"안스타 6888",barista:"안스타",brewer:"v60",style:"hot",groupId:"anstar-6888",revision,review:"confirmed",
   dose:20,dosePolicy:scalable,water:{brew:300},temperature:{display:"92℃",status:"verified"},
   recommendedRoast:{display:"약배전~중배전",source:anstarTranscript},
-  grind:{original:"1000~1100μm (언스페셜티 분쇄도 가이드) / EK43 14.5",references:{e80:{value:{min:33,max:37},basis:"usage",calibration:"후기 작성자의 E80; 버전·영점 불명",sources:[evidence("https://tankbuss.com/%ED%99%80%EC%B8%A0%ED%81%B4%EB%A1%9C%EC%B8%A0-e80-%EB%B6%84%EC%87%84%EB%8F%84-%EC%A4%91%EC%95%BD%EB%B0%B0%EC%A0%84-%EC%A4%91%EB%B0%B0%EC%A0%84/","6888 실제 추출 후기 (2026-02-19)","partial")],note:"중약배전 33, 중배전 35–37 사용 사례. 약 2:20–2:30 배수. 공식 입도 기준과 독립된 단일 기기 후기이며 E80 버전별 편차 주의."}}},timing:{targetSeconds:150,range:{min:130,max:160},note:"2:10~2:40 목표, 시연 2:30 완전 배수. 넓게 2~3분, 3:20 초과 지양. 실제 배수 상태 확인."},
+  grind:{original:"1000~1100μm (언스페셜티 분쇄도 가이드) / EK43 14.5",references:{"k-ultra-no-rub":curveRef({min:8.1,max:8.7},"사용자 비접촉 영점용 기존 추정 곡선",anstarTranscript,"낮은 신뢰도: 기존 곡선 1000~1100μm 정적 보간, 입도 측정 정의·개체 차이. 실측 아님."),encore:curveRef({min:25,max:29},"기본형 Encore 출고 상태 기존 추정 곡선",anstarTranscript,"낮은 신뢰도: 기존 대표 입도 곡선 보간, 체분포 환산과 다른 방법. 실제 배수 및 맛으로 보정."),e80:{value:{min:33,max:37},basis:"usage",calibration:"후기 작성자의 E80; 버전·영점 불명",sources:[evidence("https://tankbuss.com/%ED%99%80%EC%B8%A0%ED%81%B4%EB%A1%9C%EC%B8%A0-e80-%EB%B6%84%EC%87%84%EB%8F%84-%EC%A4%91%EC%95%BD%EB%B0%B0%EC%A0%84-%EC%A4%91%EB%B0%B0%EC%A0%84/","6888 실제 추출 후기 (2026-02-19)","partial")],note:"중약배전 33, 중배전 35–37 사용 사례. 약 2:20–2:30 배수. 공식 입도 기준과 독립된 단일 기기 후기이며 E80 버전별 편차 주의."}}},timing:{targetSeconds:150,range:{min:130,max:160},note:"2:10~2:40 목표, 시연 2:30 완전 배수. 넓게 2~3분, 3:20 초과 지양. 실제 배수 상태 확인."},
   steps:[
     step("p1","뜸들이기",0,30,["pour","wait"],"중앙부터 원을 그리며 붓고 대기. 첫 푸어 후 케틀을 재가열하지 않고 자연 냉각",60),
     step("p2","2차 푸어",30,60,["pour","wait"],"물이 충분히 빠진 뒤 붓기. 약 10cm 높이에서 물을 얹듯 주입",80),
@@ -71,7 +76,7 @@ const ver2FullTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebui
 const ver2:Recipe={
   id:"jis-ver2-hot",name:"정인성 국룰 Ver 2.0 HOT",barista:"정인성",brewer:"v60",tags:["Steadfast","다양한 드리퍼 호환"],style:"hot",groupId:"jis-ver2",revision,review:"confirmed",
   dose:18,dosePolicy:scalable,water:{brew:220,bypass:{min:60,max:80}},temperature:{display:"90℃ 이상",status:"verified"},
-  grind:{original:"950–1050μm (공식 설명란)",references:{}},timing:{targetSeconds:170,range:{min:150,max:170},note:"일반 배수 완료 2:30~2:50, 느린 경우 3:00 이내. 첫 뜸 40초, 이후 25~30초 간격(앱은 30초 기준)."},
+  grind:{original:"950–1050μm (공식 설명란)",references:{"k-ultra-no-rub":curveRef({min:7.7,max:8.4},"사용자 비접촉 영점용 기존 추정 곡선",ver2Description,"낮은 신뢰도: 950–1050μm 정적 보간. 사용자의 실제 측정값 아님."),encore:curveRef({min:23,max:27},"기본형 Encore 출고 상태 기존 추정 곡선",ver2Description,"낮은 신뢰도: 대표 입도 곡선 정적 보간; 직접 체분포 비교 아님."),e80:curveRef({min:37,max:41},"기존 E80 제조사 표 기록 기준(버전·실측 미확인)",ver2Description,"낮은 신뢰도: 기존 앱에 보존된 30=795μm,40=1020μm,50=1245μm 표를 보간. 원본 제조사 표 이번 재확인 못함. 6888 실사용값 전용 아님.")}},timing:{targetSeconds:170,range:{min:150,max:170},note:"일반 배수 완료 2:30~2:50, 느린 경우 3:00 이내. 첫 뜸 40초, 이후 25~30초 간격(앱은 30초 기준)."},
   steps:[...pours([0,40,70,100],[40,60,60,60],170),{...bypassStep(170,{min:60,max:80}),cue:"실제 배수 완료 후 가수. 표시 범위 중앙값부터 시작하고 맛에 따라 조절"}],
   notes:["사용자 제공 스크립트에서 HOT 18g·220g·40/60/60/60g·첫 뜸 40초·이후 25~30초 간격·일반 2:30~2:50 배수(느린 경우 3:00 이내) 확인. 0:00/0:40/1:10/1:40은 공식 허용 범위 중 30초 간격을 선택한 앱 기준. 25초 간격도 가능.","HOT 후가수 70g부터 시작 권장(60~80g 범위, 원본 18g 기준). 원두량 변경 시 범위와 중앙값을 비례 적용. 220g은 투입수이며 음료 수율이 아님.","약배전~강배전 모두 적용 가능(4:09~4:25). 특정 배전도 우선 추천이 아니므로 recommendedRoast는 미등록. 룰커피 기준 드리퍼는 Steadfast이며 하리오·칼리타·디셈버·오리가미 등도 가능. 기존 v60 분류는 호환 필터 유지용.","사용자 제공 공식 설명란에서 90℃ 이상 및 950–1050μm, 0:00/0:40/1:10/1:40을 직접 확인. 기존 자막만으로는 온도·분쇄도 미확인이었으나 이번 설명란으로 해결. 양지원 영상의 C40 26클릭 및 EK43s 13.5–14.5는 재현자 수치로만 기록. 분쇄도는 목표 배수 시간에 맞춰 조정. 사용자 영점 기준 및 Encore/E80 신규 환산 없음.","ICE 18g/200g, 40/60/60/40g, 동일 뜸과 푸어 간격, 서버 얼음 최소 60g 이상(상한 미지정), 추출 후 얼음 섞고 얼음컵에 옮김. ICE 별도 레시피 등록. 이전 20g 4666과 혼합하지 않음. 제공 설명란·전사 텍스트에 영상 ID 자체는 없어 기존 영상 링크를 유지하고 영상 화면 직접 확인은 하지 않음."],
   sources:[ver2Description,ver2FullTranscript,ver2Transcript,unreviewed("https://www.youtube.com/watch?v=i7Q-pvahrXw","정인성 공식 Ver 2.0"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=482301","공식 링크와 제목을 재인용한 게시물"),evidence("https://www.coffimer.com/","18g HOT 개정판 요약"),evidence("https://allsnsrank.com/youtube/video/4LVBUmpNbB8","양지원 바리스타 영상 설명: HOT 타임라인·온도·가수 교차확인","partial","2026-06-01 영상 설명; 정인성의 직접 발화가 아님"),evidence("https://community.unspecialty.com/recipe/c/8830953f-6ec2-47f0-bac1-ffe4c8923f9c","이전 4666 원본(20g, 30초 간격)과의 버전 구별","partial")]
@@ -113,7 +118,7 @@ const devilTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/
 const devil:Recipe={
   id:"switch-devil",name:"테츠 카스야 악마의 레시피",barista:"테츠 카스야",brewer:"switch",style:"hot",revision,review:"confirmed",
   dose:20,dosePolicy:scalable,water:{brew:280},temperature:{display:"초반 93℃ 또는 90℃ 이상 → 후반 75℃ (시연값, 약 20℃ 낮춤)",status:"verified"},
-  grind:{original:"조금 곱게 / Comandante 20클릭 (크랭크가 자연스럽게 멈추는 영점 기준, 과도하게 조이지 않음)",references:{}},timing:{targetSeconds:180,note:"약 3:00에 배수 완료가 이상적이며, 잔수가 남아 있어도 3:00에 추출 종료 가능. 농도가 진하면 추출한 커피에 물을 추가해 희석(양 미지정)."},
+  grind:{original:"조금 곱게 / Comandante 20클릭 (크랭크가 자연스럽게 멈추는 영점 기준, 과도하게 조이지 않음)",references:{encore:{value:{min:11,max:12},basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[devilTranscript,measuredSource],note:"C40 20 미실측: 인접 실측 19→Encore11 (거리0.0645), 21→Encore12 (0.0624). 영점 및 추출 차이 주의."}}},timing:{targetSeconds:180,note:"약 3:00에 배수 완료가 이상적이며, 잔수가 남아 있어도 3:00에 추출 종료 가능. 농도가 진하면 추출한 커피에 물을 추가해 희석(양 미지정)."},
   steps:[
     step("p1","첫 여과",0,30,["open","pour"],"밸브를 열고 93℃ 또는 90℃ 이상 물로 붓기",60),
     step("p2","두 번째 여과",30,75,["pour"],"초반 물로 붓고 케틀에 물을 더해 후반 물 온도를 약 20℃ 낮추기(시연 75℃)",60),
@@ -136,7 +141,7 @@ const hoffmann:Recipe={
 const jisLargeTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#jung-large-serving-transcript","사용자 제공 정인성 V60 4인분 합본 자동 전사 검토 기록","confirmed","V60 1:07–4:18 기구·용량·50g/550g·90℃ 이상·200/200/150g·분쇄도·HOT/ICE. 합본 후반부는 사용자 요청에 따라 등록 제외. 합본 텍스트에 영상 ID 미표시.");
 const auditedFour:Recipe={
   ...fourServing,revision,review:"confirmed",groupId:"jis-v60-4-serving",temperature:{display:"90℃ 이상",status:"verified"},
-  grind:{original:"약 1009.95μm · 언스페셜티 가이드 기준(기존 공식 설명란); 일반 V60보다 약간 굵게(발화)",references:fourServing.grind.references},
+  grind:{original:"약 1009.95μm · 언스페셜티 가이드 기준(기존 공식 설명란); 일반 V60보다 약간 굵게(발화)",references:{"k-ultra-no-rub":curveRef({min:7.9,max:8.4},"사용자 비접촉 영점용 기존 추정 곡선",jisFourOfficial,"낮은 신뢰도: 기존 곡선 1009.95μm±35μm 정적 보간. 다인분 실제 배수 확인."),encore:curveRef({min:23,max:27},"기본형 Encore 출고 상태 기존 추정 곡선",jisFourOfficial,"낮은 신뢰도: 기존 곡선 1009.95μm±50μm 정적 보간. 다인분 실측 아님."),e80:curveRef(40,"기존 E80 제조사 표 기록 기준(버전·실측 미확인)",jisFourOfficial,"낮은 신뢰도: 기존 앱 40=1020μm 표 기록에서 가까운 시작값. 원본 제조사 표 이번 재확인 못함.")}},
   steps:[
     step("p1","1차 추출",0,60,["pour","wait"],"뜸 없이 중앙부터 나선형으로, 지나치게 가늘지 않은 물줄기",200),
     step("p2","2차 추출",60,120,["pour","wait"],"약 1분 간격으로 중앙부터 나선형 푸어",200),
@@ -230,10 +235,10 @@ function reverseTwoServing(iced:boolean):Recipe{
     id:iced?"yong-reverse-2-serving-ice":"yong-reverse-2-serving-hot",
     name:"용챔 리버스 180도 2인분 "+(iced?"ICE":"HOT"),barista:"용챔",brewer:"switch",
     style:iced?"iced":"hot",groupId:"yong-reverse-2-serving",tags:["2인분","180도","NEO Switch","Alpha Switch"],
-    revision:"candidate-2026-12-11.2",review:"confirmed",dose,dosePolicy:{type:"fixed"},
+    revision:"candidate-2026-12-11.3",review:"confirmed",dose,dosePolicy:{type:"fixed"},
     water:iced?{brew,ice:null}:{brew,bypass:{min:25,max:50}},
     temperature:{display:"초반 100℃ → 후반 80℃",status:"verified"},
-    grind:{original:iced?"EK43 11.5 / Comandante 24클릭 기준. 평소 HOT 나눠 붓기 대비 K-Ultra 0.5~1 곱게; EK43 순정·Ode 2 0.5칸 곱게, K6·Kinu Classic 5~10 곱게. 기본 Hario 필터 사용 시 조금 굵게":"EK43 12.5 / Comandante 26클릭 기준. 평소 HOT 나눠 붓기 대비 K-Ultra 0.5~1 굵게; EK43 순정·Ode 2 0.5칸 굵게, K6·Kinu Classic 5~10 굵게. UFO 레시피와 유사",references:{}},
+    grind:{original:iced?"EK43 11.5 / Comandante 24클릭 기준. 평소 HOT 나눠 붓기 대비 K-Ultra 0.5~1 곱게; EK43 순정·Ode 2 0.5칸 곱게, K6·Kinu Classic 5~10 곱게. 기본 Hario 필터 사용 시 조금 굵게":"EK43 12.5 / Comandante 26클릭 기준. 평소 HOT 나눠 붓기 대비 K-Ultra 0.5~1 굵게; EK43 순정·Ode 2 0.5칸 굵게, K6·Kinu Classic 5~10 굵게. UFO 레시피와 유사",references:{encore:{value:iced?{min:14,max:16}:{min:16,max:18},basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[description,measuredSource],note:iced?"C40 24 미실측: 인접 23→Encore14, 25→16. 다인분 실제 배수 확인.":"C40 26 미실측: 인접 25→Encore16, 27→18. 다인분 실제 배수 확인."}}},
     recommendedRoast:{display:"약배전",source:description},
     timing:{targetSeconds:target,range:{min:210,max:240},note:iced?"3:30 시연, 발화 권장 3:30~4:00. 설명란 종료 문구 4분 / 30초는 모호하여 범위를 변경하지 않음. 원두에 따라 초과 가능.":"3:30 시연, 발화상 대체로 4분 전후. 설명란은 4:30까지 허용. 3:30~4:00은 앱의 기준 안내 범위이며 강제 종료 아님."},
     steps,sources:[description,reverseTwoServingSource],
@@ -242,7 +247,7 @@ function reverseTwoServing(iced:boolean):Recipe{
       "원본 다인분 도징 보존을 위해 앱은 고정 정책으로 모델링(제작자의 도징 변경 금지 발화 아님). 예열수120g은 버리므로 추출수 및 총 투입량에 불포함. 첫 두 푸어는 100℃, 마지막만 80℃. ICE 전반 100℃도 설명란에서 직접 확인.",
       "0초 첫 물 주입과 tare는 순차 동작, 10초 원두 투입 뒤 다시 tare. 이후 영점 금지. 저울 수치는 물만 포함. 온도 낮추는 상온수는 케틀에 넣는 준비용 물이고 추출수와 별도 합산하지 않음.",
       iced?"02 필터 기준(01도 가능), 빠른 T90 또는 TH3 권장. 900mL 포트 상온수 약300mL, 600mL 약250mL 준비 예시(영상 발화). 설명란은 상온수 15℃ 기준, 냉장수 약250mL라고 표기. 실제 80℃ 확인. 시연 추출액 약238g은 음료 수율이지 총 투입수가 아님. 얼음량 원본 미지정, 19g 또는 15g 레시피 수치 전용 금지.":"900mL 포트 최대 눈금 기준 상온수 약210~220mL, 600mL 약150~160mL(조건에 따라 약120mL) 예시. 실제 80℃ 확인 및 필요시 재가열. 후반 280g 중 마지막30g 중앙 주입. 설명란 희석 권장 25~50g, 발화 시작값 약25g. 미희석 시 총 투입수360g, 권장 희석 시385~410g. 상한·필수량 아님. 시연은 시음 후22g 희석. 설명란 냉각수는 15℃ 기준 약210~220mL(냉장수 약200mL), 600mL 포트 약150mL.",
-      "설명란의 최종 푸어 1:40 표기는 같은 설명란의 침지액 배출 종료( HOT 1:50 / ICE 1:55 ) 및 영상 발화와 충돌. 앱은 발화의 1:50 / 1:55를 유지하고 원문 충돌을 기록. HOT 4:30 허용과 ICE 종료 문구 모호성도 구분.","K-Ultra 상대 가이드의 기준은 평소 따뜻한 커피 나눠 붓기이며 개인 비접촉 영점 기준 절대값이 아님. Encore·E80 환산 없음. V60 Switch 기준, NEO·Alpha Switch는 분쇄도 조정하여 사용 가능. 실제 배수에 따라 종료. 신규 배포 없음."
+      "설명란의 최종 푸어 1:40 표기는 같은 설명란의 침지액 배출 종료( HOT 1:50 / ICE 1:55 ) 및 영상 발화와 충돌. 앱은 발화의 1:50 / 1:55를 유지하고 원문 충돌을 기록. HOT 4:30 허용과 ICE 종료 문구 모호성도 구분.","K-Ultra 상대 가이드의 기준은 평소 따뜻한 커피 나눠 붓기이며 개인 비접촉 영점 기준 절대값이 아님. Encore는 인접 실측 체분포 비교 시작값만 제공, E80 환산 없음. V60 Switch 기준, NEO·Alpha Switch는 분쇄도 조정하여 사용 가능. 실제 배수에 따라 종료. 신규 배포 없음."
     ]
   };
 }
