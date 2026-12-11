@@ -6,7 +6,7 @@ const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-s
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,r.id==="tetsu-46"?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -32,12 +32,19 @@ test("audit changes stay explicitly provisional, including 484 unknown temp and 
 test("4:6 balanced variant distinct from competition and Devil temperature split unchanged",()=>{
   assert.deepEqual(get("tetsu-46").steps.map(s=>s.waterDelta),[60,60,60,60,60]);
   assert.match(get("tetsu-46").notes.join(" "),/50g\/70g/);
+  assert.deepEqual(get("tetsu-46").steps.map(s=>s.start),[0,45,90,130,160]);
+  assert.equal(get("tetsu-46").temperature.status,"verified");
+  assert.match(get("tetsu-46").temperature.display,/93℃.*88℃.*83℃/);
+  assert.equal(get("tetsu-neo-2026").recommendedRoast.display,"약배전");
+  assert.equal(get("tetsu-neo-2026").temperature.status,"verified");
+  assert.equal(get("tetsu-neo-2026").review,"draft");
+  assert.match(get("jis-484-15g-2026").notes.join(" "),/40–80–40g/);
   const d=get("switch-devil");
   assert.deepEqual(d.steps.map(s=>s.start),[0,30,75,105]);
   assert.match(d.temperature.display,/70/);
 });
 test("only explicit roast evidence and labeled conversion are populated",()=>{
-  assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["yong-light"]);
+  assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["tetsu-neo-2026","yong-light"]);
   const ref=get("yong-light").grind.references.encore;
   assert.equal(ref.basis,"conversion");assert.ok(ref.sources.some(s=>s.status==="partial"));assert.ok(ref.sources.some(s=>s.status==="confirmed"));
   assert.deepEqual(ref.value,{min:14,max:16});
