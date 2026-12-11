@@ -7,9 +7,10 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.8";
+const revision = "audit-2026-12-11.9";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
+const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
 const jis484Official=evidence("https://www.youtube.com/watch?v=Q3CbFCF5CD4","정인성 공식 2026-02-14 484 개정판 설명란","confirmed","15g, Steadfast, 약배전~강배전, HOT 가수100g, ICE 얼음100g; 03:12 설명, 05:35 추출 영상");
 const jis484Short=evidence("https://www.youtube.com/watch?v=ax1Pq4TpIdU","동일 채널 2026-02-21 저도징 484 개정판 설명란","confirmed","개정판 소개만 확인; 수치 미명시");
 const jisFourOfficial=evidence("https://www.youtube.com/watch?v=Ymr2yWNomqY","정인성 공식 V60 4인분 영상 설명란","confirmed","50g/550g, 90℃ 이상, 1009.95μm, 200/200/150g, 1분±10초, HOT 300±50g");
@@ -55,12 +56,17 @@ const ver2:Recipe={
   sources:[unreviewed("https://www.youtube.com/watch?v=i7Q-pvahrXw","정인성 공식 Ver 2.0"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=482301","공식 링크와 제목을 재인용한 게시물"),evidence("https://www.coffimer.com/","18g HOT 개정판 요약"),evidence("https://allsnsrank.com/youtube/video/4LVBUmpNbB8","양지원 바리스타 영상 설명: HOT 타임라인·온도·가수 교차확인","partial","2026-06-01 영상 설명; 정인성의 직접 발화가 아님"),evidence("https://community.unspecialty.com/recipe/c/8830953f-6ec2-47f0-bac1-ffe4c8923f9c","이전 4666 원본(20g, 30초 간격)과의 버전 구별","partial")]
 };
 const jis484:Recipe={
-  id:"jis-484-15g-2026",name:"정인성 484 15g (2026)",barista:"정인성",brewer:"other",tags:["Steadfast"],style:"hot",revision,review:"draft",
-  dose:15,dosePolicy:scalable,water:{brew:160,bypass:100},temperature:{display:"공식 온도 미확인",status:"unknown"},
-  grind:{original:"공식 분쇄도 미확인",references:{}},recommendedRoast:{display:"약배전~강배전",source:jis484Official},timing:{targetSeconds:170,note:"2/21 영상 기반 구뜨 전사의 추출 목표; 2/14 원본 화면 확인 전 임시값"},
-  steps:[...pours([0,60,120],[40,80,40],170),bypassStep(170,100)],
-  notes:["공식 2/14 설명란: 15g에서도 기존 484 유지, Steadfast 사용, 약배전~강배전, HOT 가수100g, ICE 서버 얼음100g. 다른 도구는 분쇄도 소폭 조절 가능. 같은 채널의 2/21 개정판 소개 영상과 연결된 구뜨 전사에서 40–80–40g·0:00/1:00/2:00·2:50 추출·96℃·C40 25클릭을 제시하나 드리퍼 표기가 Melitta라 공식 설명과 다름. 이전 30–60–30g보다 근거가 있는 40–80–40g을 계산 테스트용 후보로 교체했으며, 직접 영상 확인 전 정식 공개 금지. 온도 및 분쇄도는 미확인 유지. 2021 공식 2인분 영상에서 원형 40–80–40g 명칭 확인. 2022-11-23 룰커피 협업 매장 자료도 20g 원형의 40–80–40g을 확인하지만, 이것이 2026년 15g 버전의 직접 시연 근거는 아님. 기존 20g 레시피의 온도 및 후가수 조건을 15g 개정판에 혼합하지 않음."],
-  sources:[jis484Official,jis484Short,evidence("https://www.youtube.com/watch?v=OzSZU_psTxY","2021-02-07 공식 2인분 243 설명란에서 원형 40–80–40g 언급","confirmed","원형 명칭 확인용; 2026 15g 수치의 직접 근거 아님"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=524872","영상 설명 재인용: 15g, 484, HOT 후가수100g"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=712535","사용 도구·영상 링크 재인용"),evidence("https://goutte.me/recipes/484-15g-yuoloe","2차 전사: 40–80–40g, 96℃, 추출 2:50; 기존 수치와 충돌","partial","이번 재접속 제한. 이전 조사 기록이며 원본 확인 필요"),evidence("https://lounge.eoseye.com/STORIES/20221123.html","2022-11-23 룰커피 협업 매장: 20g 원형 40–80–40g 사용","partial","원형 확인용; 2026년 저도징 버전의 수치 증명 아님")]
+  id:"jis-484-15g-2026",name:"정인성 484 15g (2026)",barista:"정인성",brewer:"other",tags:["Steadfast"],style:"hot",revision,review:"confirmed",
+  dose:15,dosePolicy:scalable,water:{brew:160,bypass:100},temperature:{display:"96℃",status:"verified"},
+  grind:{original:"공식 분쇄도 미확인",references:{}},recommendedRoast:{display:"약배전~강배전",source:jis484Official},timing:{targetSeconds:170,range:{min:160,max:180},note:"마지막 푸어 후 40초~1분에 드리퍼 분리. 2:50은 앱의 범위 중앙 안내값이며 고정 공식 종료 시각 아님."},
+  steps:[
+    step("p1","뜸들이기",0,60,["pour","wait"],"뜸들이기 물을 부어 1분 대기. 선택적으로 드리퍼를 가볍게 원형으로 돌려 고르게 적시기",40),
+    step("p2","1차 추출",60,120,["pour","wait"],"다음 물량을 붓고 1분 대기",80),
+    step("p3","2차 추출",120,170,["pour","wait"],"마지막 물량을 붓고 40초~1분 뒤 드리퍼 분리. 완전 배수를 기다리는 조건이 아님",40),
+    {...bypassStep(170,100),cue:"드리퍼를 분리한 후 뜨거운 물을 추가"}
+  ],
+  notes:["사용자 제공 스크립트 캡처에서 15g·96℃·40–80–40g·0:00/1:00/2:00·2:40~3:00 드리퍼 분리·HOT 후가수100g·ICE 서버 얼음 약100g 확인. 2:50은 앱 목표 범위의 중앙값. 실제 드리퍼 분리 후 가수하며 완전 배수는 필수 조건이 아님.","선택적으로 첫 푸어 후 드리퍼를 가볍게 원형으로 돌리고, 추출 대기 중 종이 필터 등으로 덮을 수 있음. 필수 교반이나 덮개 단계로 강제하지 않음.","캡처에는 영상 ID가 표시되지 않으므로 기존 2/14 및 2/21 영상 중 어느 영상인지 미확인. 드리퍼 Steadfast 및 약배전~강배전은 이전 공식 설명란 근거 유지. 핵심 실행 조건은 확인 완료, 원본 분쇄도는 미확인으로 유지하며 C40 25클릭 등 2차 자료값을 공식값으로 승격하지 않음. 2022 원형의 40–80–40g 자료는 2026년 15g 버전의 직접 시연 근거는 아님.","ICE는 서버에 얼음 약 100g을 먼저 넣고 같은 추출 진행. 별도 레시피 등록은 보류."],
+  sources:[jis484Transcript,jis484Official,jis484Short,evidence("https://www.youtube.com/watch?v=OzSZU_psTxY","2021-02-07 공식 2인분 243 설명란에서 원형 40–80–40g 언급","confirmed","원형 명칭 확인용; 2026 15g 수치의 직접 근거 아님"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=524872","영상 설명 재인용: 15g, 484, HOT 후가수100g"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=712535","사용 도구·영상 링크 재인용"),evidence("https://goutte.me/recipes/484-15g-yuoloe","2차 전사: 40–80–40g, 96℃, 추출 2:50; 기존 수치와 충돌","partial","이번 재접속 제한. 이전 조사 기록이며 원본 확인 필요"),evidence("https://lounge.eoseye.com/STORIES/20221123.html","2022-11-23 룰커피 협업 매장: 20g 원형 40–80–40g 사용","partial","원형 확인용; 2026년 저도징 버전의 수치 증명 아님")]
 };
 const yongSource=alphaDirect;
 const yongSecondary=evidence("https://goutte.me/recipes/15g-new-ver-hario-alpha-zs3vra","영상 기반 2차 자료: 230g 추출, 선택 가수10g, 2:30 종료, C40 23클릭","partial","추출 과정 및 그라인더 환산");
