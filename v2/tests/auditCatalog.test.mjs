@@ -6,7 +6,7 @@ const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-s
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","anstar-6888","jis-v60-4-serving-hot","jis-484-15g-2026","yong-neo-reverse-switch-hot","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","anstar-6888","jis-v60-4-serving-hot","jis-484-15g-2026","yong-neo-reverse-switch-hot","switch-devil","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -60,7 +60,7 @@ test("4:6 balanced variant distinct from competition and Devil temperature split
   assert.match(get("jis-484-15g-2026").notes.join(" "),/40–80–40g/);
   const d=get("switch-devil");
   assert.deepEqual(d.steps.map(s=>s.start),[0,30,75,105]);
-  assert.match(d.temperature.display,/70/);
+  assert.match(d.temperature.display,/75℃/);
 });
 test("only explicit roast evidence and labeled conversion are populated",()=>{
   assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["tetsu-neo-2026","anstar-6888","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","yong-neo-reverse-switch-ice"]);
@@ -135,13 +135,11 @@ test("Jung official four-serving and Clever descriptions preserve verified param
   assert.match(cl.notes.join(" "),/1–4인분/);
 });
 
-test("Anstar full transcript and Neo Switch parameters verified; Devil remains provisional",()=>{
+test("Anstar, Neo Switch and Devil transcript conditions and evidence boundaries",()=>{
   const a=get("anstar-6888"), h=get("yong-neo-reverse-switch-hot"), i=get("yong-neo-reverse-switch-ice"), d=get("switch-devil");
-  for(const r of [d]) {
-    assert.equal(r.review,"draft");
-    assert.equal(r.temperature.status,"unreviewed");
-    assert.equal(r.recommendedRoast,undefined);
-  }
+  assert.equal(d.review,"confirmed");
+  assert.equal(d.temperature.status,"verified");
+  assert.equal(d.recommendedRoast,undefined);
   assert.match(a.grind.original,/EK43 14.5/);
   assert.equal(a.review,"confirmed");
   assert.equal(a.recommendedRoast.display,"약배전~중배전");
@@ -184,11 +182,17 @@ test("Anstar full transcript and Neo Switch parameters verified; Devil remains p
   assert.match(i.notes.join(" "),/180–200g을 원본에 적용하지 않/);
   assert.equal(d.water.brew,280);
   assert.deepEqual(d.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[60,60,160]);
-  assert.match(d.temperature.display,/93℃.*70~75℃/);
+  assert.match(d.temperature.display,/93℃.*75℃/);
   assert.match(d.grind.original,/20클릭/);
-  assert.match(d.timing.note,/완전 배수를 기다리는지는 원본 확인 전 미확정/);
+  assert.match(d.timing.note,/잔수가 남아 있어도 3:00에 추출 종료 가능/);
   assert.equal(d.timing.targetSeconds,180);
-  assert.match(d.steps.at(-1).cue,/실제 종료 조건은 원본 재검증 대상/);
+  assert.match(d.steps.at(-1).cue,/잔수가 남아 있어도 추출을 중단해도 됨/);
+  assert.equal(d.water.bypass,undefined);
+  assert.match(d.grind.original,/크랭크가 자연스럽게 멈추는 영점/);
+  assert.match(d.notes.join(" "),/60\/60g 기본 배분은 공개 직후 재현 자료/);
+  assert.ok(d.sources.some(s=>s.status==="confirmed"&&s.label.includes("자막 캡처")));
+  assert.deepEqual(createBrewPlan(d,25).steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[75,75,200]);
+  assert.equal(createBrewPlan(d,25).temperature.display,d.temperature.display);
   assert.ok(d.sources.some(s=>s.url.includes("M.1677064202.A.C4A")&&s.status==="partial"));
   assert.ok(d.sources.some(s=>s.url.includes("timer.coffee")&&s.status==="partial"));
   assert.ok(d.sources.some(s=>s.url==="https://philocoffea.com/products/145201449"&&s.status==="confirmed"));
