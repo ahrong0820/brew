@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auditCatalog } from "../src/data/recipes/auditCatalog.ts";
+import { validateRecipe, createBrewPlan } from "../src/features/recipes/recipe.ts";
+const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-serving-hot","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","yong-neo-reverse-switch-ice","switch-devil","hoffmann-clever-water-first","jis-clever-1-11"];
+const get=id=>auditCatalog.find(r=>r.id===id);
+test("all twelve stable legacy IDs and original order are preserved",()=>{
+  assert.deepEqual(auditCatalog.map(r=>r.id),ids);
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,"draft");assert.ok(r.sources.length);}
+});
+test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
+  for(const r of auditCatalog) {
+    const doses=r.dosePolicy.type==="fixed"?[r.dose]:Array.from({length:r.dosePolicy.max-r.dosePolicy.min+1},(_,i)=>r.dosePolicy.min+i);
+    for(const d of doses) {
+      const p=createBrewPlan(r,d);
+      assert.equal(p.steps.reduce((s,x)=>s+(x.waterDelta??0),0),p.water.brew);
+      assert.equal(p.steps.at(-1).actualBrewTotal,p.water.brew);
+      assert.deepEqual(p.temperature,r.temperature);assert.deepEqual(p.grind,r.grind);
+      assert.ok(p.steps.every(s=>s.scaleTarget>=0));
+    }
+  }
+});
+test("audit changes stay explicitly provisional, including 484 unknown temp and Anstar transcription",()=>{
+  const a=get("anstar-6888");
+  assert.deepEqual(a.steps.map(s=>s.waterDelta),[60,80,80,80]);
+  assert.equal(a.temperature.status,"unreviewed");assert.match(a.temperature.display,/92/);
+  const j=get("jis-484-15g-2026");
+  assert.equal(j.temperature.status,"unknown");
+  assert.equal(j.steps.at(-1).trigger,"after-extraction");
+  assert.equal(j.steps.at(-1).bypass,100);
+});
+test("4:6 balanced variant distinct from competition and Devil temperature split unchanged",()=>{
+  assert.deepEqual(get("tetsu-46").steps.map(s=>s.waterDelta),[60,60,60,60,60]);
+  assert.match(get("tetsu-46").notes.join(" "),/50g\/70g/);
+  const d=get("switch-devil");
+  assert.deepEqual(d.steps.map(s=>s.start),[0,30,75,105]);
+  assert.match(d.temperature.display,/70/);
+});
+test("only explicit roast evidence and labeled conversion are populated",()=>{
+  assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["yong-light"]);
+  const ref=get("yong-light").grind.references.encore;
+  assert.equal(ref.basis,"conversion");assert.equal(ref.sources[0].status,"partial");
+  assert.deepEqual(ref.value,{min:18,max:20});
+  assert.equal(get("yong-light").grind.references["k-ultra-no-rub"],undefined);
+  assert.ok(auditCatalog.every(r=>!r.grind.references.e80));
+});
+test("Hoffmann remains 15/250, 2:00 crust and 2:30 drain; range bypass and ice remain separate",()=>{
+  const h=get("hoffmann-clever-water-first");
+  assert.equal(h.dose,15);assert.equal(h.water.brew,250);
+  assert.equal(h.steps.find(s=>s.id==="crust").start,120);
+  assert.equal(h.steps.find(s=>s.id==="drain").start,150);
+  assert.deepEqual(createBrewPlan(get("jis-ver2-hot")).totalInput,{min:280,max:300});
+  assert.equal(createBrewPlan(get("yong-neo-reverse-switch-ice")).totalInput,null);
+});
