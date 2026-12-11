@@ -107,3 +107,23 @@ test("rejects wrong water sums, gaps, duplicate IDs, unconfirmed roast and inval
   r=structuredClone(clever);r.steps.at(-1).bypass={min:90,max:100};
   assert.throws(()=>validateRecipe(r),/Bypass mismatch/);
 });
+
+test("open-ended ice minimum scales upward without inventing a maximum",()=>{
+  const r=structuredClone(switchIce);
+  r.water.iceMinimum=60;r.steps[0].iceMinimum=60;
+  const p=createBrewPlan(r,16);
+  assert.equal(p.water.ice,null);
+  assert.equal(p.water.iceMinimum,64);
+  assert.equal(p.steps[0].iceMinimum,64);
+  assert.equal(p.totalInput,null);
+  const fractional=createBrewPlan(r,11);
+  assert.equal(fractional.water.iceMinimum,44);
+  const q=structuredClone(r);q.steps[0].iceMinimum=61;
+  assert.throws(()=>validateRecipe(q),/Ice minimum mismatch/);
+  const missing=structuredClone(r);delete missing.steps[0].iceMinimum;
+  assert.throws(()=>validateRecipe(missing),/Ice mismatch/);
+  const fixed=structuredClone(r);fixed.water.ice=60;
+  assert.throws(()=>validateRecipe(fixed),/Invalid ice minimum/);
+  const invalid=structuredClone(r);invalid.water.iceMinimum=-1;
+  assert.throws(()=>validateRecipe(invalid),/Invalid ice minimum/);
+});
