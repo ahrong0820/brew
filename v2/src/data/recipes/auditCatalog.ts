@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.10";
+const revision = "audit-2026-12-11.11";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
@@ -111,7 +111,22 @@ const hoffmann:Recipe={
   sources:[unreviewed("https://www.youtube.com/watch?v=RpOdennxP24","호프만 원본 영상"),hoffmannTranscript,evidence("https://www.timer.coffee/recipes/clever-dripper/james-hoffmann-ultimate-clever-dripper-recipe/","2차 자료: 15g/250g, 2:30 배수"),evidence("https://unpacking.coffee/recipes/58-james-hoffmanns-ultimate-clever-dripper-technique","2차 자료: 2:00 크러스트, 2:30 배수; 18g/300g 변형")]
 };
 const auditedFour:Recipe={...fourServing,revision,review:"confirmed",temperature:{display:"90℃ 이상",status:"verified"},sources:[jisFourOfficial,evidence("https://goutte.me/recipes/v60-4-hot-opvam4","50g/550g·200/200/150g·후가수300g 교차확인")],notes:[...fourServing.notes,"공식 설명란 확인. 실제 물량 기준 추출비 1:11(50g/550g), 3분은 표면 물이 사라지고 서버로 방울이 떨어지는 상태 관찰 시점. 추출 완료 후 300±50g 후가수. 목표 TDS 1.10~1.30%. 흰색 필터 무린싱, 갈색 필터 충분히 린싱. ICE 서버 얼음300g은 별도 레시피 후보."]};
-const auditedClever:Recipe={...clever,revision,temperature:{display:"공식 온도 미확인",status:"unknown"},grind:{original:"공식 수치 미확인; 목표 배수 3:20~3:40에 맞춤",references:{}},sources:[jisCleverOfficial,evidence("https://coffee4m.com/미스터-클레버-커피-레시피-정인성-바리스타/","2023-03-04 이전 1:12 전사와 버전 구별","partial")],notes:[...clever.notes,"2023-09-07 공식 개정 설명란에서 핵심 1:11 레시피와 HOT 80–100g 가수·ICE 서버 얼음100g 및 비율 유지 시 1–4인분 적용 확인. 현재 8–40g 앱 입력 정책은 별도 드리퍼 용량 검토 대상. 기존 90℃ 이상은 영상 화면 직접 확인 근거가 없어 원본 표시에서 제거하고 이 메모에만 보존. 구버전 1:12의 95–98℃(2차 자료)는 개정 1:11에 적용하지 않음. 공식 설명란에는 온도·분쇄도 수치·권장 배전도 미기재. 핵심 물량과 단계는 공식 확인 완료하였으나 전체 검증 상태는 draft 유지. 공식 가이드는 추출수 1:11 및 희석/얼음 원두량의 4–5배. 실제 드리퍼 허용량을 넘는 다인분은 별도 검토."]};
+const cleverTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--클레버-111-2026-12-11","사용자 제공 클레버 1:11 스크립트 캡처 6장 검토 기록","confirmed","1:13–3:09 원두량·물량·교반·뚜껑·배수·희석·얼음·분쇄도 조절, 6:35–6:51 여러 원두 테스트; 영상 ID 미표시");
+const auditedClever:Recipe={
+  ...clever,revision,
+  temperature:{display:"공식 온도 미확인",status:"unknown"},
+  grind:{original:"공식 수치 미확인; 3:20~3:40 완전 배수 기준. 너무 빠르면 가늘게, 느리면 굵게",references:{}},
+  timing:{...clever.timing,note:"3:20~3:40은 적정 완전 배수 범위. 3:40 이후에도 물이 남으면 실제 배수 완료까지 기다리고 다음 추출에서 분쇄도를 조절."},
+  steps:[
+    step("bloom","뜸들이기 + 1차 교반",0,30,["add-coffee","close","pour","stir","wait"],"밸브가 닫힌 클레버에 원두를 먼저 넣고 뜸 물을 부은 뒤 스푼으로 잘 저어 대기",40),
+    step("pour","본 물 붓기",30,60,["pour","wait"],"누적 목표량까지 물을 추가하고 대기",180),
+    step("stir","2차 교반 · 뚜껑 닫기",60,150,["stir","wait"],"스푼으로 다시 잘 저은 뒤 뚜껑을 닫고 침지"),
+    step("drain","드로다운",150,220,["open","wait"],"서버에 올려 밸브를 열고 물이 완전히 빠질 때까지 기다리기. 3:40은 강제 종료 시점이 아님"),
+    {...bypassStep(220,{min:80,max:100}),id:"bypass",label:"농도 조절",cue:"실제 완전 배수 이후 컵 또는 서버에 물을 추가"}
+  ],
+  sources:[cleverTranscript,jisCleverOfficial,evidence("https://coffee4m.com/미스터-클레버-커피-레시피-정인성-바리스타/","2023-03-04 이전 1:12 전사와 버전 구별","partial")],
+  notes:[...clever.notes,"사용자 자막에서 1:11, 원두 먼저, 스푼 교반 2회, 두 번째 교반 후 뚜껑 닫기, 2:30 배수 시작, 3:20~3:40 완전 배수 및 실제 배수 완료 후 가수 확인. 첫 대기 30초는 2:01 발화와 공식 설명란으로 교차 확인.","원두량의 2배 뜸 물과 9배 본 물, HOT 후가수 4–5배, ICE 서버에 미리 얼음 약 5배(20g 기준 약 100g). 충분히 큰 클레버라면 1–4인분 가능. 현재 8–40g 앱 정책은 드리퍼 용량 검토 전 유지.","분쇄도는 완전 배수 시각 기준으로 조절: 너무 빠르면 가늘게, 3:40 이후에도 배수가 끝나지 않으면 다음 추출에서 굵게. 현재 추출은 완전 배수까지 대기.","기존 90℃ 이상은 확인되지 않아 메모에만 보존. 구버전 1:12의 95–98℃(2차 자료)는 개정 1:11에 적용하지 않음. 공식 물 온도·수치형 분쇄도·추천 배전도 미확인. 룰커피의 여러 원두 테스트 언급은 특정 배전도 권장이 아님. 온도 미확인으로 전체 review는 draft 유지. ICE 별도 등록 보류. 캡처 영상 ID 미표시."]
+};
 const auditedSwitchHot:Recipe={
   ...switchHot,revision,review:"confirmed",
   water:{brew:230,bypass:10},temperature:{display:"92℃",status:"verified"},
