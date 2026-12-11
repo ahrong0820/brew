@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.22";
+const revision = "audit-2026-12-11.23";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
@@ -146,6 +146,7 @@ const auditedFour:Recipe={
   notes:["기존 공식 설명란과 합본 자동 전사 대조. 플라스틱(폴리프로필렌) V60 02, 1L 서버, 50g/550g(1:11), 90℃ 이상, 일반 V60보다 약간 굵게. 60g 이상은 넘칠 수 있어 제작자는 최대 50g으로 설계. 고정 도징 유지.","뜸 없음, 200/200/150g 약 1분 간격. 기존 설명란의 ±10초 및 표면 물이 사라지고 방울이 떨어지는 상태 관찰, TDS 1.10~1.30% 안내 보존. 약 3분 목표, 실제 추출 완료 후 드리퍼 분리. 흰색 필터 무린싱, 갈색 필터 충분히 린싱.","발화는 기본 후가수 300g, 기존 설명란의 300±50g 범위 유지. 산미가 있는 원두와 적은 원두 모두 사용 가능하나 특정 배전도 권장 없음. ICE 서버 얼음 약300g 선투입은 별도 신규 레시피로 분리. 제공 합본 자체의 영상 ID·화면 미확인."]
 };
 const cleverTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--클레버-111-2026-12-11","사용자 제공 클레버 1:11 스크립트 캡처 6장 검토 기록","confirmed","1:13–3:09 원두량·물량·교반·뚜껑·배수·희석·얼음·분쇄도 조절, 6:35–6:51 여러 원두 테스트; 영상 ID 미표시");
+const cleverFullSource=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#jung-clever-description-full-transcript","사용자 제공 클레버 1:11 개정판 설명란 및 전체 자동 전사 검토 기록","confirmed","설명란 1:11, 20g/220g, 40+180g, 0:30/1:00/2:30, 3:20–3:40, HOT 80–100g, ICE 약100g, 희석·얼음 4–5배 일반 가이드; 발화 1:13–3:09 단계·완전 배수·분쇄도 조절. 온도 및 수치형 분쇄도 없음. 영상 ID·화면 미확인.");
 const auditedClever:Recipe={
   ...clever,revision,
   temperature:{display:"공식 온도 미확인",status:"unknown"},
@@ -158,8 +159,8 @@ const auditedClever:Recipe={
     step("drain","드로다운",150,220,["open","wait"],"서버에 올려 밸브를 열고 물이 완전히 빠질 때까지 기다리기. 3:40은 강제 종료 시점이 아님"),
     {...bypassStep(220,{min:80,max:100}),id:"bypass",label:"농도 조절",cue:"실제 완전 배수 이후 컵 또는 서버에 물을 추가"}
   ],
-  sources:[cleverTranscript,jisCleverOfficial,evidence("https://coffee4m.com/미스터-클레버-커피-레시피-정인성-바리스타/","2023-03-04 이전 1:12 전사와 버전 구별","partial")],
-  notes:[...clever.notes,"사용자 자막에서 1:11, 원두 먼저, 스푼 교반 2회, 두 번째 교반 후 뚜껑 닫기, 2:30 배수 시작, 3:20~3:40 완전 배수 및 실제 배수 완료 후 가수 확인. 첫 대기 30초는 2:01 발화와 공식 설명란으로 교차 확인.","원두량의 2배 뜸 물과 9배 본 물, HOT 후가수 4–5배, ICE 서버에 미리 얼음 약 5배(20g 기준 약 100g). 충분히 큰 클레버라면 1–4인분 가능. 현재 8–40g 앱 정책은 드리퍼 용량 검토 전 유지.","분쇄도는 완전 배수 시각 기준으로 조절: 너무 빠르면 가늘게, 3:40 이후에도 배수가 끝나지 않으면 다음 추출에서 굵게. 현재 추출은 완전 배수까지 대기.","기존 90℃ 이상은 확인되지 않아 메모에만 보존. 구버전 1:12의 95–98℃(2차 자료)는 개정 1:11에 적용하지 않음. 공식 물 온도·수치형 분쇄도·추천 배전도 미확인. 룰커피의 여러 원두 테스트 언급은 특정 배전도 권장이 아님. 온도 미확인으로 전체 review는 draft 유지. ICE 별도 등록 보류. 캡처 영상 ID 미표시."]
+  sources:[cleverFullSource,cleverTranscript,jisCleverOfficial,evidence("https://coffee4m.com/미스터-클레버-커피-레시피-정인성-바리스타/","2023-03-04 이전 1:12 전사와 버전 구별","partial")],
+  notes:["사용자 자막에서 1:11, 원두 먼저, 스푼 교반 2회, 두 번째 교반 후 뚜껑 닫기, 2:30 배수 시작, 3:20~3:40 완전 배수 및 실제 배수 완료 후 가수 확인. 첫 대기 30초는 2:01 발화와 공식 설명란으로 교차 확인.","원두량의 2배 뜸 물과 9배 본 물, HOT 후가수 4–5배, ICE 서버에 미리 얼음 약 5배(20g 기준 약 100g). 충분히 큰 클레버라면 1–4인분 가능. 현재 8–40g 앱 정책은 드리퍼 용량 검토 전 유지.","분쇄도는 완전 배수 시각 기준으로 조절: 너무 빠르면 가늘게, 3:40 이후에도 배수가 끝나지 않으면 다음 추출에서 굵게. 현재 추출은 완전 배수까지 대기.","기존 90℃ 이상은 확인되지 않아 메모에만 보존. 구버전 1:12의 95–98℃(2차 자료)는 개정 1:11에 적용하지 않음. 공식 물 온도·수치형 분쇄도·추천 배전도 미확인. 룰커피의 여러 원두 테스트 언급은 특정 배전도 권장이 아님. 이번 사용자 제공 설명란 및 전체 발화에도 공식 온도·수치형 분쇄도 없음. 출처 텍스트 검토는 완료하되 온도 미확인으로 전체 review는 draft 유지. ICE 별도 등록. 설명란의 일반 가이드 희석 또는 얼음 4–5배와 기본 ICE 약100g(5배)을 구분. 제공 자료 영상 ID 및 화면 미확인. 추가적인 그라인더 환산 없음."]
 };
 const switchHotFullTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-전체-스크립트--용챔-neo-스위치-hotice-2026-12-11","사용자 제공 HOT 전체 자동 전사 검토 기록","confirmed","1:53–3:21 물 먼저·92℃·영점 조작·230g·1:30 오픈; 3:21–4:58 1:40 저울140g·2:30 닫고 저울200g·2:40 오픈·3:50 시연 분리; 4:58 이후 향미. 영상 ID 및 화면 미확인.");
 const auditedSwitchHot:Recipe={
@@ -266,4 +267,13 @@ const ver2Ice:Recipe={
   ],
   notes:["사용자 제공 공식 설명란·전체 발화에서 18g/200g, 90℃ 이상, 950–1050μm, 40/60/60/40g, 뜸40초 및 이후25~30초 간격(설명란 30초), 공통 2:30~2:50 목표 확인. HOT의 느린 경우3분 이내는 ICE 별도 실측값으로 단정하지 않음.","원본 18g 기준 서버 얼음 최소60g 이상. 최대량 및 최종 얼음컵 추가 얼음 질량 미지정. ice:null과 iceMinimum:60을 분리하고 총 투입량은 미확인 유지. 변경 도징에서 최소량을 비례 올림하는 것은 앱 계산 정책이며 공식 별도 도징 수치 아님. 추출 후 얼음과 잘 섞어 얼음컵에 옮기고 물 희석 없음.","약배전~강배전 모두 적용 가능, 특정 배전도 우선 권장 없음. Steadfast 등 여러 드리퍼 호환. 기존 20g 4666과 구분. 제공 텍스트 영상 ID 및 실제 화면 미확인. 새 분쇄도 환산 없음."]
 };
-export const additionalRecipes:readonly Recipe[]=[ver2Ice];
+const cleverIce:Recipe={
+  ...auditedClever,id:"jis-clever-1-11-ice",name:"정인성 클레버 1:11 ICE",style:"iced",
+  water:{brew:220,ice:100},
+  steps:[
+    {...step("ice","서버 얼음 준비",0,0,["ice"],"별도 서버에 얼음을 약 100g(원본 20g 기준, 앱 표시량에 맞게) 준비. 2:30에 클레버를 이 서버에 올려 배수"),ice:100,trigger:"before-extraction"},
+    ...auditedClever.steps.filter(s=>s.id!=="bypass")
+  ],
+  notes:["사용자 제공 개정판 설명란과 전체 발화에서 20g/220g, 원두 먼저, 40g 뜸·즉시 교반, 0:30 추가180g, 1:00 교반 후 뚜껑, 2:30 서버에 올림, 3:20~3:40 완전 배수 확인.","ICE는 별도 서버에 원본 기준 얼음 약100g을 준비하고 2:30에 클레버를 올려 배수. 물 후가수 없음. 설명란 일반 희석/얼음 4–5배 가이드와 기본 ICE 5배를 구분하여 기록. 앱은 원본 100g을 도징에 비례 계산. 총 투입수는 음료 수율이 아님.","충분히 큰 클레버라면 1–4인분 가능. 앱 8–40g 도징 정책 유지(용량 확인 필요). 공식 온도·수치형 분쇄도·추천 배전도 미제시, 구버전 값을 가져오지 않음. 현재 추출은 완전 배수까지 대기; 다음 추출에서 너무 빠르면 가늘게, 느리면 굵게 조정. 자료 검토 완료, 온도 미확인으로 review draft 유지. 영상 ID·화면 미확인."]
+};
+export const additionalRecipes:readonly Recipe[]=[ver2Ice,cleverIce];
