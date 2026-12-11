@@ -6,7 +6,7 @@ const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-s
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","jis-v60-4-serving-hot","jis-484-15g-2026","yong-neo-reverse-switch-hot","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","anstar-6888","jis-v60-4-serving-hot","jis-484-15g-2026","yong-neo-reverse-switch-hot","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -20,10 +20,10 @@ test("every allowed integer dose reconciles exact cumulative water and pour amou
     }
   }
 });
-test("484 core parameters verified from supplied transcript; Anstar remains provisional",()=>{
+test("484 and Anstar core parameters verified from transcripts",()=>{
   const a=get("anstar-6888");
   assert.deepEqual(a.steps.map(s=>s.waterDelta),[60,80,80,80]);
-  assert.equal(a.temperature.status,"unreviewed");assert.match(a.temperature.display,/92/);
+  assert.equal(a.temperature.status,"verified");assert.equal(a.temperature.display,"92℃");
   const j=get("jis-484-15g-2026");
   assert.equal(j.temperature.status,"verified");
   assert.equal(j.temperature.display,"96℃");
@@ -63,7 +63,7 @@ test("4:6 balanced variant distinct from competition and Devil temperature split
   assert.match(d.temperature.display,/70/);
 });
 test("only explicit roast evidence and labeled conversion are populated",()=>{
-  assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["tetsu-neo-2026","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","yong-neo-reverse-switch-ice"]);
+  assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["tetsu-neo-2026","anstar-6888","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","yong-neo-reverse-switch-ice"]);
   const ref=get("yong-light").grind.references.encore;
   assert.equal(ref.basis,"conversion");assert.ok(ref.sources.some(s=>s.status==="partial"));assert.ok(ref.sources.some(s=>s.status==="confirmed"));
   assert.deepEqual(ref.value,{min:14,max:16});
@@ -135,14 +135,26 @@ test("Jung official four-serving and Clever descriptions preserve verified param
   assert.match(cl.notes.join(" "),/1–4인분/);
 });
 
-test("Anstar and Devil remain provisional; Neo Switch parameters use first-party descriptions",()=>{
+test("Anstar full transcript and Neo Switch parameters verified; Devil remains provisional",()=>{
   const a=get("anstar-6888"), h=get("yong-neo-reverse-switch-hot"), i=get("yong-neo-reverse-switch-ice"), d=get("switch-devil");
-  for(const r of [a,d]) {
+  for(const r of [d]) {
     assert.equal(r.review,"draft");
     assert.equal(r.temperature.status,"unreviewed");
     assert.equal(r.recommendedRoast,undefined);
   }
-  assert.match(a.grind.original,/EK43 약 14.5/);
+  assert.match(a.grind.original,/EK43 14.5/);
+  assert.equal(a.review,"confirmed");
+  assert.equal(a.recommendedRoast.display,"약배전~중배전");
+  assert.equal(a.recommendedRoast.source.status,"confirmed");
+  assert.ok(a.recommendedRoast.source.url.endsWith("/736817"));
+  assert.deepEqual(a.steps.map(s=>s.start),[0,30,60,90]);
+  assert.match(a.steps[0].cue,/자연 냉각/);
+  assert.ok(a.steps.every(s=>!s.actions.includes("stir")));
+  assert.match(a.notes.join(" "),/다크 로스팅 비권장/);
+  assert.match(a.notes.join(" "),/ICE의 86℃와 혼동 금지/);
+  assert.match(a.notes.join(" "),/80\/100\/120\/100g/);
+  assert.deepEqual(createBrewPlan(a,40).steps.map(s=>s.waterDelta),[120,160,160,160]);
+  assert.equal(createBrewPlan(a,40).temperature.display,"92℃");
   assert.deepEqual(a.timing.range,{min:130,max:160});
   assert.match(a.notes.join(" "),/3:20 초과 지양/);
   assert.deepEqual(h.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[30,30,110,60]);
