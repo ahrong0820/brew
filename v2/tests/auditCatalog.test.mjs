@@ -481,7 +481,8 @@ test("static grinder references preserve source distinctions and original recipe
   const all=[...auditCatalog,...multiServingCandidates,...additionalRecipes];
   const find=id=>all.find(r=>r.id===id);
   assert.equal(all.length,18);
-  assert.equal(find("tetsu-neo-2026").grind.references["k-ultra-no-rub"].value,8.5);
+  assert.equal(find("tetsu-neo-2026").grind.references["k-ultra-no-rub"].value,10.0);
+  assert.equal(find("tetsu-neo-2026").grind.references["k-ultra-no-rub"].sources[0].status,"confirmed");
   assert.equal(find("tetsu-neo-2026").grind.references["k-ultra-no-rub"].basis,"usage");
   assert.equal(find("tetsu-neo-2026").grind.references.encore,undefined);
   assert.deepEqual(find("switch-devil").grind.references.encore.value,{min:11,max:12});
