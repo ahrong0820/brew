@@ -99,7 +99,14 @@ test("Jung official four-serving and Clever descriptions preserve verified param
   assert.deepEqual(f.steps.slice(0,-1).map(s=>s.start),[0,60,120]);
   const cl=get("jis-clever-1-11");
   assert.equal(cl.review,"draft");
-  assert.equal(cl.temperature.status,"unreviewed");
+  assert.equal(cl.temperature.status,"unknown");
+  assert.equal(cl.temperature.display,"공식 온도 미확인");
+  assert.equal(cl.recommendedRoast,undefined);
+  assert.deepEqual(cl.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[40,180]);
+  assert.deepEqual(cl.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,30]);
+  assert.equal(cl.steps.find(s=>s.actions.includes("open")).start,150);
+  assert.deepEqual(cl.timing.range,{min:200,max:220});
+  assert.deepEqual(createBrewPlan(cl,40).water,{brew:440,bypass:{min:160,max:200}});
   assert.equal(cl.dose,20);
   assert.equal(cl.water.brew,220);
   assert.deepEqual(cl.water.bypass,{min:80,max:100});
@@ -164,4 +171,24 @@ test("Neo and Alpha timeline evidence preserves source limits and no invented ti
   assert.equal(a.water.bypass,10);
   assert.ok(a.sources.some(s=>s.url.endsWith("pBvfOuIn9b8")&&s.status==="unreviewed"));
   assert.match(a.notes.join(" "),/3:00은 현재 자료에서 독립 재확인 불가/);
+});
+
+test("Jung revision boundaries keep legacy and second-hand parameters out of official fields",()=>{
+  const v=get("jis-ver2-hot"), j=get("jis-484-15g-2026"), cl=get("jis-clever-1-11");
+  assert.equal(v.review,"draft");
+  assert.equal(v.grind.original,"공식 분쇄도 미확인");
+  assert.equal(v.recommendedRoast,undefined);
+  assert.equal(v.temperature.status,"unreviewed");
+  assert.deepEqual(v.steps.slice(0,-1).map(s=>s.start),[0,40,70,100]);
+  assert.deepEqual(v.steps.slice(0,-1).map(s=>s.waterDelta),[40,60,60,60]);
+  assert.match(v.notes.join(" "),/950–1050μm/);
+  assert.match(v.notes.join(" "),/C40 26클릭/);
+  assert.equal(j.review,"draft");
+  assert.equal(j.temperature.status,"unknown");
+  assert.equal(j.grind.original,"공식 분쇄도 미확인");
+  assert.ok(j.sources.some(s=>s.url==="https://lounge.eoseye.com/STORIES/20221123.html"&&s.status==="partial"));
+  assert.match(j.notes.join(" "),/2026년 15g 버전의 직접 시연 근거는 아님/);
+  assert.equal(cl.review,"draft");
+  assert.match(cl.notes.join(" "),/95–98℃/);
+  assert.match(cl.notes.join(" "),/4–5배/);
 });
