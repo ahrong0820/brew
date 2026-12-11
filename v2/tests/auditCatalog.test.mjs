@@ -39,7 +39,7 @@ test("4:6 balanced variant distinct from competition and Devil temperature split
 test("only explicit roast evidence and labeled conversion are populated",()=>{
   assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["yong-light"]);
   const ref=get("yong-light").grind.references.encore;
-  assert.equal(ref.basis,"conversion");assert.equal(ref.sources[0].status,"partial");
+  assert.equal(ref.basis,"conversion");assert.ok(ref.sources.some(s=>s.status==="partial"));assert.ok(ref.sources.some(s=>s.status==="confirmed"));
   assert.deepEqual(ref.value,{min:14,max:16});
   assert.equal(get("yong-light").temperature.status,"verified");
   assert.equal(get("yong-light").temperature.display,"92~93℃");
