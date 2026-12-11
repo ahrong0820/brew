@@ -6,7 +6,7 @@ const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-s
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","tetsu-neo-2026","anstar-6888","jis-v60-4-serving-hot","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","switch-devil","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","tetsu-neo-2026","anstar-6888","jis-v60-4-serving-hot","jis-484-15g-2026","yong-light","yong-neo-reverse-switch-hot","yong-neo-reverse-switch-ice","switch-devil","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -158,19 +158,36 @@ test("Anstar, Neo Switch and Devil transcript conditions and evidence boundaries
   assert.deepEqual(h.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[30,30,110,60]);
   assert.deepEqual(i.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[30,30,60,30]);
   assert.deepEqual(h.timing.range,{min:210,max:240});
-  assert.deepEqual(i.timing.range,{min:195,max:210});
+  assert.deepEqual(i.timing.range,{min:180,max:200});
   assert.equal(i.water.ice,null);
   assert.equal(h.review,"confirmed");
-  assert.equal(i.review,"draft");
+  assert.equal(i.review,"confirmed");
   assert.equal(i.dose,15);
   assert.equal(i.water.brew,150);
-  assert.equal(i.timing.targetSeconds,210);
-  assert.match(i.timing.note,/숏폼 시연은 약 3:15 종료/);
+  assert.equal(i.timing.targetSeconds,195);
+  assert.match(i.timing.note,/시연 약 3:15/);
+  assert.equal(h.timing.targetSeconds,230);
+  assert.match(h.timing.note,/3:50 드리퍼 분리/);
   assert.deepEqual(i.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,60,100,135]);
   assert.equal(i.steps.find(s=>s.id==="release").start,90);
   assert.equal(i.steps.find(s=>s.id==="open").start,150);
-  assert.match(i.steps.find(s=>s.id==="tare").cue,/앱의 보충 안내/);
-  assert.match(i.steps.find(s=>s.id==="ice").cue,/실제 투입 시점 미확인/);
+  assert.match(i.steps.find(s=>s.id==="tare").cue,/영점 재설정/);
+  assert.match(i.steps.find(s=>s.id==="ice").cue,/뜨거운 서버에 얼음을 직접 넣지 않음/);
+  assert.equal(i.steps.at(-1).id,"ice");
+  assert.equal(i.steps.at(-1).trigger,"after-extraction");
+  assert.equal(i.steps.at(-1).ice,null);
+  assert.match(i.grind.original,/3~4클릭 곱게/);
+  assert.ok(i.sources.some(s=>s.status==="confirmed"&&s.label.includes("ICE 전체 자동 전사")));
+  assert.ok(h.sources.some(s=>s.status==="confirmed"&&s.label.includes("HOT 전체 자동 전사")));
+  for(const r of [h,i]){
+    const plan=createBrewPlan(r);
+    assert.deepEqual(r.steps.filter(s=>s.actions.includes("tare")).map(s=>s.start),[0,30]);
+    assert.deepEqual(plan.steps.filter(s=>s.actions.includes("tare")).map(s=>s.scaleTarget),[0,0]);
+    assert.equal(plan.steps.find(s=>s.id==="prewater-tare").actualBrewTotal,30);
+    assert.equal(plan.steps.find(s=>s.id==="p2").scaleTarget,30);
+    assert.equal(plan.steps.find(s=>s.id==="p4").scaleTarget,r.water.brew-30);
+    assert.equal(createBrewPlan(r,30).steps.find(s=>s.id==="p4").scaleTarget,2*(r.water.brew-30));
+  }
   assert.match(i.notes.join(" "),/01 사이즈 필터가 02보다/);
   assert.ok(i.sources.some(s=>s.status==="confirmed"&&s.label.includes("숏폼 전체 자동 전사")));
   for(const [r,url] of [[h,"mEVvv-QWr0A"],[i,"wGPYZ52lCg4"]]){
