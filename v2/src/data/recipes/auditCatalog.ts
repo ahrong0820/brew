@@ -30,7 +30,7 @@ const kasuya46:Recipe={
 const anstar:Recipe={
   id:"anstar-6888",name:"안스타 6888",barista:"안스타",brewer:"v60",style:"hot",groupId:"anstar-6888",revision,review:"draft",
   dose:20,dosePolicy:scalable,water:{brew:300},temperature:{display:"92℃ (영상 전사 기준)",status:"unreviewed"},
-  grind:{original:"1000~1100μm (영상 전사 기준)",references:{}},timing:{targetSeconds:150,range:{min:130,max:160}},
+  grind:{original:"1000~1100μm (영상 전사 기준)",references:{e80:{value:{min:33,max:37},basis:"usage",calibration:"후기 작성자의 E80; 버전·영점 불명",sources:[evidence("https://tankbuss.com/%ED%99%80%EC%B8%A0%ED%81%B4%EB%A1%9C%EC%B8%A0-e80-%EB%B6%84%EC%87%84%EB%8F%84-%EC%A4%91%EC%95%BD%EB%B0%B0%EC%A0%84-%EC%A4%91%EB%B0%B0%EC%A0%84/","6888 실제 추출 후기 (2026-02-19)","partial")],note:"중약배전 33, 중배전 35–37 사용 사례. 약 2:20–2:30 배수. 공식 입도 기준과 독립된 단일 기기 후기이며 E80 버전별 편차 주의."}}},timing:{targetSeconds:150,range:{min:130,max:160}},
   steps:pours([0,30,60,90],[60,80,80,80],150),
   notes:["기존 93℃ 앱 시작값을 전사상 92℃로 변경. 전사는 마지막 푸어를 60g이라고도 적으나 누적 220→300g과 6888 표기상 80g. 원본 영상 확인 필요. 찬물 린싱, 교반/스월링 없이 배수 확인."],
   sources:[unreviewed("https://www.youtube.com/watch?v=uZs78TPm7ws","안스타 공식 2·4인분 영상"),evidence("https://lilys.ai/ko/notes/736817","영상 전사 검색 결과: 92℃, 1000–1100μm, 시간","partial","1.2 2인분 상세"),evidence("https://ohou.se/productions/3433921/used_card?selected_id=1006469535","사용자 추출기록: 60–80–80–80g, 92℃")]
