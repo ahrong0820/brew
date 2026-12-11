@@ -3,6 +3,8 @@ export type Amount = number | { min: number; max: number };
 export type Grinder = "k-ultra-no-rub" | "encore" | "e80";
 export type Source = { url: string; label: string; location?: string; checkedOn?: string; status: "confirmed" | "partial" | "unreviewed" };
 export type GrindReference = { value: Amount; basis: "direct" | "usage" | "conversion"; calibration: string; sources: Source[]; note?: string };
+// Uncalibrated third-party settings are display-only, never personal defaults.
+export type ExternalGrindReference = GrindReference & { grinder: "k-ultra"; calibrationStatus: "unknown" };
 export type Action = "pour" | "wait" | "stir" | "open" | "close" | "tare" | "add-coffee" | "bypass" | "ice" | "finish";
 export type Step = {
   id: string; label: string; start: number; end: number;
@@ -24,7 +26,7 @@ export type Recipe = {
   dose: number; dosePolicy: { type: "fixed" } | { type: "scalable"; min: number; max: number };
   water: { brew: number; bypass?: Amount; ice?: Amount | null; iceMinimum?: number };
   temperature: { display: string; status: "verified" | "app-default" | "unknown" | "unreviewed" };
-  grind: { original: string; references: Partial<Record<Grinder, GrindReference>> };
+  grind: { original: string; references: Partial<Record<Grinder, GrindReference>>; externalReferences?: readonly ExternalGrindReference[] };
   recommendedRoast?: { display: string; source: Source };
   timing: { targetSeconds: number; range?: { min: number; max: number }; note?: string };
   steps: readonly Step[]; notes: readonly string[]; sources: readonly Source[];
@@ -62,10 +64,11 @@ export function validateRecipe(r: Recipe): void {
   if (r.water.ice != null) requireValid(validAmount(r.water.ice), "Invalid ice");
   if (r.water.iceMinimum !== undefined) requireValid(r.water.ice === null && whole(r.water.iceMinimum) && r.water.iceMinimum > 0, "Invalid ice minimum");
   if (r.recommendedRoast) requireValid(Boolean(r.recommendedRoast.display) && r.recommendedRoast.source.status === "confirmed", "Roast requires confirmed source");
-  for (const ref of Object.values(r.grind.references)) {
+  for (const ref of [...Object.values(r.grind.references), ...(r.grind.externalReferences ?? [])]) {
     const [lo, hi] = bounds(ref.value);
     requireValid(Number.isFinite(lo) && Number.isFinite(hi) && lo >= 0 && lo <= hi && Boolean(ref.calibration) && ref.sources.length > 0, "Invalid grind reference");
   }
+  for (const ref of r.grind.externalReferences ?? []) requireValid(ref.grinder === "k-ultra" && ref.calibrationStatus === "unknown", "Invalid external grind calibration");
   const ids = new Set<string>();
   let end = 0, total = 0, bypassCount = 0, iceCount = 0, after = false;
   for (const s of r.steps) {
