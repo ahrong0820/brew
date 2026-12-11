@@ -22,7 +22,7 @@ export function parseSession(raw:string|null,recipes:readonly Recipe[],now:numbe
   const s=JSON.parse(raw??"null");
   if(!s||s.version!==1||!validMs(s.savedAt)||s.savedAt>now+60000)return null;
   const r=recipes.find(r=>r.id===s.recipeId&&r.revision===s.revision);
-  if(!r)return null;
+  if(!r||typeof s.dose!=="number"||!Number.isSafeInteger(s.dose))return null;
   const plan=createBrewPlan(r,s.dose),p=partition(plan),c=s.clock;
   if(!c||!["ready","running","paused","post","done"].includes(c.phase)||!validMs(c.carriedMs)||!validMs(c.postIndex))return null;
   if(c.phase==="running"?!validMs(c.startedAt)||c.startedAt>s.savedAt+1000:c.startedAt!==null)return null;
