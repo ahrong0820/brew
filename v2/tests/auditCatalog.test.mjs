@@ -162,6 +162,17 @@ test("Anstar, Neo Switch and Devil transcript conditions and evidence boundaries
   assert.equal(i.water.ice,null);
   assert.equal(h.review,"confirmed");
   assert.equal(i.review,"draft");
+  assert.equal(i.dose,15);
+  assert.equal(i.water.brew,150);
+  assert.equal(i.timing.targetSeconds,210);
+  assert.match(i.timing.note,/숏폼 시연은 약 3:15 종료/);
+  assert.deepEqual(i.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,60,100,135]);
+  assert.equal(i.steps.find(s=>s.id==="release").start,90);
+  assert.equal(i.steps.find(s=>s.id==="open").start,150);
+  assert.match(i.steps.find(s=>s.id==="tare").cue,/앱의 보충 안내/);
+  assert.match(i.steps.find(s=>s.id==="ice").cue,/실제 투입 시점 미확인/);
+  assert.match(i.notes.join(" "),/01 사이즈 필터가 02보다/);
+  assert.ok(i.sources.some(s=>s.status==="confirmed"&&s.label.includes("숏폼 전체 자동 전사")));
   for(const [r,url] of [[h,"mEVvv-QWr0A"],[i,"wGPYZ52lCg4"]]){
     assert.equal(r.temperature.status,"verified");
     assert.equal(r.temperature.display,"92℃");
