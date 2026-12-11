@@ -213,6 +213,15 @@ test("Neo and Alpha transcripts confirm timelines with source limits",()=>{
   assert.match(n.steps.at(-1).cue,/실제 배수 완료까지/);
   assert.equal(n.recommendedRoast.display,"약배전");
   assert.ok(n.sources.some(s=>s.status==="confirmed"&&s.label.includes("번역 자막 캡처")));
+  assert.ok(n.sources.some(s=>s.status==="confirmed"&&s.label.includes("일본어 전체 자동 전사")));
+  assert.match(n.recommendedRoast.source.label,/일본어 전체 자동 전사/);
+  assert.match(n.notes.join(" "),/클릭 수를 줄여 더 곱게/);
+  assert.match(n.notes.join(" "),/필수 스월링·교반 단계로 추가하지 않음/);
+  assert.match(n.notes.join(" "),/V60과 NEO이며 플랫바텀은 당시 미검증/);
+  assert.ok(n.steps.every(s=>!s.actions.includes("stir")));
+  assert.equal(n.dose,20);
+  assert.equal(n.water.brew,300);
+  assert.equal(n.temperature.display,"95~96℃");
   assert.match(n.notes.join(" "),/15g\/225g/);
   assert.equal(createBrewPlan(n,15).water.brew,225);
   assert.equal(createBrewPlan(n,15).steps.reduce((sum,s)=>sum+(s.waterDelta??0),0),225);
