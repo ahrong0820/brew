@@ -498,10 +498,28 @@ test("static grinder references preserve source distinctions and original recipe
       assert.ok(ref.sources.some(s=>s.url.includes("defaultCoffeeProfiles.ts")&&s.status==="partial"));
     }
   }
-  for(const id of ["jis-484-15g-2026","jis-484-15g-2026-ice","jis-clever-1-11","jis-clever-1-11-ice"])assert.deepEqual(find(id).grind.references,{});
+  for(const id of ["jis-clever-1-11","jis-clever-1-11-ice"])assert.deepEqual(find(id).grind.references,{});
+  for(const id of ["jis-484-15g-2026","jis-484-15g-2026-ice"])assert.deepEqual(find(id).grind.references.encore.value,{min:17,max:19});
   for(const r of all){
     validateRecipe(r);
     assert.deepEqual(createBrewPlan(r).grind,r.grind);
     if(r.dosePolicy.type==="scalable")assert.deepEqual(createBrewPlan(r,r.dosePolicy.min).grind,r.grind);
   }
+});
+
+test("uncalibrated external K-Ultra settings never become personal defaults",()=>{
+ const all=[...auditCatalog,...multiServingCandidates,...additionalRecipes];
+ const find=id=>all.find(r=>r.id===id);
+ for(const [id,value] of [["tetsu-46",{min:8,max:9.5}],["jis-484-15g-2026",7],["yong-light",{min:6.5,max:7}],["yong-neo-reverse-switch-hot",{min:7,max:7.5}]]){
+  const r=find(id);validateRecipe(r);
+  assert.equal(r.grind.references["k-ultra-no-rub"],undefined);
+  assert.equal(r.grind.externalReferences[0].calibrationStatus,"unknown");
+  assert.deepEqual(r.grind.externalReferences[0].value,value);
+  assert.deepEqual(createBrewPlan(r).grind,r.grind);
+ }
+ assert.equal(find("jis-484-15g-2026-ice").grind.externalReferences,undefined);
+ assert.equal(find("yong-neo-reverse-switch-ice").grind.externalReferences,undefined);
+ assert.equal(find("tetsu-neo-2026").grind.references["k-ultra-no-rub"].value,10);
+ const invalid=structuredClone(find("tetsu-46"));invalid.grind.externalReferences[0].calibrationStatus="confirmed";
+ assert.throws(()=>validateRecipe(invalid),/Invalid external grind calibration/);
 });
