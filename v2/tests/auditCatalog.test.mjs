@@ -6,7 +6,7 @@ const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-s
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","jis-v60-4-serving-hot","yong-neo-reverse-switch-hot"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","jis-v60-4-serving-hot","yong-neo-reverse-switch-hot","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -75,6 +75,13 @@ test("only explicit roast evidence and labeled conversion are populated",()=>{
 test("Hoffmann remains 15/250, 2:00 crust and 2:30 drain; range bypass and ice remain separate",()=>{
   const h=get("hoffmann-clever-water-first");
   assert.equal(h.dose,15);assert.equal(h.water.brew,250);
+  assert.equal(h.review,"confirmed");
+  assert.equal(h.steps[0].start,0);
+  assert.equal(h.steps[0].end,120);
+  assert.equal(h.steps[0].waterDelta,250);
+  assert.deepEqual(h.steps[0].actions,["pour","add-coffee","stir","wait"]);
+  assert.equal(h.recommendedRoast,undefined);
+  assert.match(h.steps[0].cue,/섞은 뒤 타이머 시작/);
   assert.equal(h.steps.find(s=>s.id==="crust").start,120);
   assert.equal(h.steps.find(s=>s.id==="drain").start,150);
   assert.deepEqual(createBrewPlan(get("jis-ver2-hot")).totalInput,{min:280,max:300});
@@ -142,4 +149,19 @@ test("Anstar and Devil remain provisional; Neo Switch parameters use first-party
   assert.ok(d.sources.some(s=>s.url==="https://philocoffea.com/products/145201449"&&s.status==="confirmed"));
   assert.ok(d.sources.some(s=>s.url.endsWith("gC8K40kZ_6E")&&s.status==="confirmed"));
   assert.ok(a.sources.some(s=>s.url.endsWith("uZs78TPm7ws")&&s.status==="confirmed"));
+});
+
+test("Neo and Alpha timeline evidence preserves source limits and no invented times",()=>{
+  const n=get("tetsu-neo-2026"), a=get("yong-light");
+  assert.equal(n.review,"draft");
+  assert.deepEqual(n.steps.map(s=>s.start),[0,30,45,60,75,90,105,120,135,150]);
+  assert.deepEqual(n.steps.map(s=>s.waterDelta),Array(10).fill(30));
+  assert.equal(n.timing.targetSeconds,210);
+  assert.match(n.notes.join(" "),/설명란만으로 0:15/);
+  assert.equal(a.review,"draft");
+  assert.deepEqual(a.steps.slice(0,-1).map(s=>s.start),[0,40,75,105]);
+  assert.deepEqual(a.steps.slice(0,-1).map(s=>s.waterDelta),[40,70,80,40]);
+  assert.equal(a.water.bypass,10);
+  assert.ok(a.sources.some(s=>s.url.endsWith("pBvfOuIn9b8")&&s.status==="unreviewed"));
+  assert.match(a.notes.join(" "),/3:00은 현재 자료에서 독립 재확인 불가/);
 });
