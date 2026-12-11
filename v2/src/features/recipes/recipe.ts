@@ -12,6 +12,8 @@ export type Step = {
   // Separate additions; null means known to be needed but quantity unspecified.
   bypass?: Amount;
   ice?: Amount | null;
+  // Known lower bound when exact ice quantity and upper bound are unspecified.
+  iceMinimum?: number;
   trigger?: "before-extraction" | "after-extraction";
 };
 export type Recipe = {
@@ -20,7 +22,7 @@ export type Recipe = {
   style: "hot" | "iced"; groupId?: string; tags?: readonly string[];
   revision: string; review: "draft" | "confirmed";
   dose: number; dosePolicy: { type: "fixed" } | { type: "scalable"; min: number; max: number };
-  water: { brew: number; bypass?: Amount; ice?: Amount | null };
+  water: { brew: number; bypass?: Amount; ice?: Amount | null; iceMinimum?: number };
   temperature: { display: string; status: "verified" | "app-default" | "unknown" | "unreviewed" };
   grind: { original: string; references: Partial<Record<Grinder, GrindReference>> };
   recommendedRoast?: { display: string; source: Source };
@@ -58,6 +60,7 @@ export function validateRecipe(r: Recipe): void {
   if (r.timing.range) requireValid(validAmount(r.timing.range) && r.timing.range.min <= r.timing.targetSeconds && r.timing.targetSeconds <= r.timing.range.max, "Invalid timing range");
   if (r.water.bypass !== undefined) requireValid(validAmount(r.water.bypass), "Invalid bypass");
   if (r.water.ice != null) requireValid(validAmount(r.water.ice), "Invalid ice");
+  if (r.water.iceMinimum !== undefined) requireValid(r.water.ice === null && whole(r.water.iceMinimum) && r.water.iceMinimum > 0, "Invalid ice minimum");
   if (r.recommendedRoast) requireValid(Boolean(r.recommendedRoast.display) && r.recommendedRoast.source.status === "confirmed", "Roast requires confirmed source");
   for (const ref of Object.values(r.grind.references)) {
     const [lo, hi] = bounds(ref.value);
@@ -86,9 +89,10 @@ export function validateRecipe(r: Recipe): void {
       bypassCount++;
       requireValid(s.actions.includes("bypass") && s.trigger === "after-extraction" && sameAmount(s.bypass,r.water.bypass), "Bypass mismatch");
     }
+    if (s.iceMinimum !== undefined) requireValid(s.ice === null && s.iceMinimum === r.water.iceMinimum, "Ice minimum mismatch");
     if (s.ice !== undefined) {
       iceCount++;
-      requireValid(s.actions.includes("ice") && Boolean(s.trigger) && sameAmount(s.ice,r.water.ice), "Ice mismatch");
+      requireValid(s.actions.includes("ice") && Boolean(s.trigger) && sameAmount(s.ice,r.water.ice) && s.iceMinimum === r.water.iceMinimum, "Ice mismatch");
     }
   }
   requireValid(end === r.timing.targetSeconds && total === r.water.brew, "Brew timeline/total mismatch");
@@ -118,6 +122,7 @@ export function createBrewPlan(r: Recipe, dose = r.dose): BrewPlan {
   const water: Recipe["water"] = { brew: Math.round(r.water.brew * factor) };
   if (r.water.bypass !== undefined) water.bypass = scaleAmount(r.water.bypass,factor);
   if (r.water.ice !== undefined) water.ice = r.water.ice === null ? null : scaleAmount(r.water.ice,factor);
+  if (r.water.iceMinimum !== undefined) water.iceMinimum = Math.ceil(r.water.iceMinimum * dose / r.dose);
   let cumulative = 0, previous = 0, tareAt = 0;
   const steps = r.steps.map((s): ScaledStep => {
     cumulative += s.waterDelta ?? 0;
@@ -127,6 +132,7 @@ export function createBrewPlan(r: Recipe, dose = r.dose): BrewPlan {
     if (s.waterDelta !== undefined) step.waterDelta = actual - previous;
     if (s.bypass !== undefined) step.bypass = scaleAmount(s.bypass,factor);
     if (s.ice !== undefined) step.ice = s.ice === null ? null : scaleAmount(s.ice,factor);
+    if (s.iceMinimum !== undefined) step.iceMinimum = Math.ceil(s.iceMinimum * dose / r.dose);
     previous = actual;
     return step;
   });
