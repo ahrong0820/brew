@@ -186,6 +186,11 @@ test("Anstar full transcript and Neo Switch parameters verified; Devil remains p
   assert.deepEqual(d.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[60,60,160]);
   assert.match(d.temperature.display,/93℃.*70~75℃/);
   assert.match(d.grind.original,/20클릭/);
+  assert.match(d.timing.note,/완전 배수를 기다리는지는 원본 확인 전 미확정/);
+  assert.equal(d.timing.targetSeconds,180);
+  assert.match(d.steps.at(-1).cue,/실제 종료 조건은 원본 재검증 대상/);
+  assert.ok(d.sources.some(s=>s.url.includes("M.1677064202.A.C4A")&&s.status==="partial"));
+  assert.ok(d.sources.some(s=>s.url.includes("timer.coffee")&&s.status==="partial"));
   assert.ok(d.sources.some(s=>s.url==="https://philocoffea.com/products/145201449"&&s.status==="confirmed"));
   assert.ok(d.sources.some(s=>s.url.endsWith("gC8K40kZ_6E")&&s.status==="confirmed"));
   assert.ok(a.sources.some(s=>s.url.endsWith("uZs78TPm7ws")&&s.status==="confirmed"));
