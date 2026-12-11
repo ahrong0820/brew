@@ -369,15 +369,15 @@ test("Jung V60 four-serving HOT and ICE stay distinct; excluded recipes do not e
   assert.throws(()=>createBrewPlan(ice,ice.dose+1),/Dose outside/);
   assert.ok(ice.sources.some(s=>s.status==="confirmed"&&s.label.includes("합본 자동 전사")));
   const combined=[...auditCatalog,...multiServingCandidates,...additionalRecipes];
-  assert.equal(combined.length,17);
-  assert.equal(new Set(combined.map(r=>r.id)).size,17);
-  assert.equal(combined.filter(r=>r.review==="confirmed").length,15);
+  assert.equal(combined.length,18);
+  assert.equal(new Set(combined.map(r=>r.id)).size,18);
+  assert.equal(combined.filter(r=>r.review==="confirmed").length,16);
   assert.ok(combined.every(r=>r.brewer!=="french-press"&&!r.id.includes("french-press")));
 });
 
 test("Jung Ver2 description confirms HOT and separate ICE with unbounded ice minimum",()=>{
   const h=get("jis-ver2-hot"), i=additionalRecipes.find(r=>r.id==="jis-ver2-ice");
-  assert.equal(additionalRecipes.length,2);
+  assert.equal(additionalRecipes.length,3);
   for(const r of [h,i]){
     validateRecipe(r);
     assert.equal(r.review,"confirmed");
@@ -442,4 +442,33 @@ test("Jung Clever supplied final description preserves unknown temperature and s
     assert.deepEqual(p.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[2*dose,9*dose]);
   }
   assert.throws(()=>createBrewPlan(i,80),/Dose outside/);
+});
+
+test("Jung 484 full transcript confirms 80-degree optional dilution and independent ICE",()=>{
+  const h=get("jis-484-15g-2026"), i=additionalRecipes.find(r=>r.id==="jis-484-15g-2026-ice");
+  for(const r of [h,i]){
+    validateRecipe(r);
+    assert.equal(r.review,"confirmed");
+    assert.equal(r.groupId,"jis-484-15g-2026");
+    assert.equal(r.dose,15);
+    assert.equal(r.water.brew,160);
+    assert.equal(r.temperature.display,"96℃");
+    assert.equal(r.grind.original,"공식 분쇄도 미확인");
+    assert.equal(r.recommendedRoast.display,"약배전~강배전");
+    assert.deepEqual(r.timing.range,{min:160,max:180});
+    assert.deepEqual(r.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[40,80,40]);
+    assert.deepEqual(r.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,60,120]);
+    assert.match(r.steps.find(s=>s.id==="p3").cue,/완전 배수를 기다리는 조건이 아님/);
+    assert.ok(r.sources.some(s=>s.status==="confirmed"&&s.label.includes("설명란 및 전체 자동 전사")));
+  }
+  assert.match(h.steps.at(-1).cue,/80℃ 후가수 권장/);
+  assert.match(h.steps.at(-1).cue,/취향에 따라 증감/);
+  assert.equal(h.water.bypass,100);
+  assert.equal(i.water.ice,100);
+  assert.equal(i.water.bypass,undefined);
+  assert.equal(i.steps[0].trigger,"before-extraction");
+  assert.equal(createBrewPlan(i).totalInput,260);
+  assert.deepEqual(createBrewPlan(i,30).water,{brew:320,ice:200});
+  assert.equal(createBrewPlan(h).totalInput,260);
+  assert.match(h.notes.join(" "),/20g 원형에서 도징을 15g으로 줄일 때 물량 비례 축소 대신/);
 });
