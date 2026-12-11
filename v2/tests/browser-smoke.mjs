@@ -14,6 +14,21 @@ try{
  browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:390,height:844}});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.addInitScript(()=>{
+  window.assistCounts={requests:0,releases:0,tones:0};
+  Object.defineProperty(navigator,"wakeLock",{configurable:true,value:{request:async()=>{
+   window.assistCounts.requests++;
+   const lock=new EventTarget();lock.released=false;
+   lock.release=async()=>{if(lock.released)return;lock.released=true;window.assistCounts.releases++;lock.dispatchEvent(new Event("release"));};
+   return lock;
+  }}});
+  window.AudioContext=class{
+   state="suspended";currentTime=0;destination={};
+   async resume(){this.state="running";}async close(){this.state="closed";}
+   createOscillator(){return {frequency:{value:0},connect(){},disconnect(){},start(){window.assistCounts.tones++;},stop(){}};}
+   createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}};}
+  };
+ });
  await page.goto(url);
  await page.locator("[data-recipe-id]").first().waitFor();
  assert.equal(await page.locator("[data-recipe-id]").count(),18);
@@ -40,23 +55,50 @@ try{
  await page.clock.install();
  await page.locator(".preparation input[type=checkbox]").check();
  await page.getByRole("button",{name:"추출 시작",exact:true}).click();
+ await page.waitForFunction(()=>window.assistCounts.requests>0);
+ await page.getByRole("button",{name:"소리 확인",exact:true}).click();
+ await page.waitForFunction(()=>window.assistCounts.tones>=2);
  assert.match(await page.locator(".active-step").innerText(),/40g/);
  assert.match(await page.locator(".active-step").innerText(),/저울 0g/);
  await page.clock.fastForward(12000);
  assert.match(await page.locator(".active-step").innerText(),/원두 투입/);
  await page.getByRole("button",{name:"일시정지",exact:true}).click();
  const paused=await page.getByRole("timer").innerText();
+ await page.waitForFunction(()=>window.assistCounts.releases>0);
+ await page.reload();
+ await page.getByRole("button",{name:"계속",exact:true}).waitFor();
+ assert.equal(await page.getByRole("timer").innerText(),paused);
  await page.clock.fastForward(30000);
  assert.equal(await page.getByRole("timer").innerText(),paused);
  await page.getByRole("button",{name:"계속",exact:true}).click();
- await page.clock.fastForward(230000);
+ await page.clock.fastForward(60000);
+ await page.reload();
+ await page.getByRole("button",{name:"일시정지",exact:true}).waitFor();
+ assert.match(await page.getByRole("timer").innerText(),/^1:1[2-9]$/);
+ await page.getByRole("button",{name:"소리 확인",exact:true}).click();
+ await page.waitForFunction(()=>window.assistCounts.tones>=2);
+ await page.clock.fastForward(170000);
  assert.match(await page.locator(".active-step").innerText(),/320g/);
  assert.match(await page.locator(".timer-status").innerText(),/추출 중/);
  await page.getByRole("button",{name:"실제 배수 완료 확인",exact:true}).click();
  assert.match(await page.locator(".active-step").innerText(),/25~50g/);
+ const finalTime=await page.getByRole("timer").innerText();
+ await page.reload();
+ await page.getByRole("button",{name:"희석 생략",exact:true}).waitFor();
+ assert.equal(await page.getByRole("timer").innerText(),finalTime);
  await page.getByRole("button",{name:"희석 생략",exact:true}).click();
  await page.getByRole("heading",{name:"추출 완료",exact:true}).waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.getByLabel("단계 알림음",{exact:true}).uncheck();
+ await page.getByLabel("화면 유지",{exact:true}).uncheck();
+ await page.reload();
+ await page.getByRole("heading",{name:"추출 완료",exact:true}).waitFor();
+ assert.equal(await page.getByLabel("단계 알림음",{exact:true}).isChecked(),false);
+ assert.equal(await page.getByLabel("화면 유지",{exact:true}).isChecked(),false);
+ await page.getByRole("button",{name:"← 레시피"}).click();
+ await page.reload();
+ await page.locator("[data-recipe-id]").first().waitFor();
+ assert.equal(await page.locator("[data-recipe-id]").count(),18);
  assert.deepEqual(errors,[]);
  console.log("Browser smoke passed: catalog, search, variants, scaling, prep, tare, pause, manual completion, mobile width");
 }finally{await browser?.close();server.kill();}
