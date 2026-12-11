@@ -77,11 +77,11 @@ test("only explicit roast evidence and labeled conversion are populated",()=>{
   assert.equal(get("tetsu-46").grind.references.encore.basis,"usage");
   assert.deepEqual(get("yong-neo-reverse-switch-hot").grind.references.encore.value,{min:16,max:18});
   assert.equal(get("yong-neo-reverse-switch-ice").grind.references.encore.value,16);
-  assert.ok(auditCatalog.every(r=>!r.grind.references["k-ultra-no-rub"]));
+  assert.deepEqual(auditCatalog.filter(r=>r.grind.references["k-ultra-no-rub"]).map(r=>r.id),["tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-serving-hot"]);
   assert.equal(get("yong-light").grind.references["k-ultra-no-rub"],undefined);
   const e80=get("anstar-6888").grind.references.e80;
   assert.equal(e80.basis,"usage");assert.deepEqual(e80.value,{min:33,max:37});
-  assert.ok(auditCatalog.filter(r=>r.id!=="anstar-6888").every(r=>!r.grind.references.e80));
+  assert.deepEqual(auditCatalog.filter(r=>r.grind.references.e80).map(r=>r.id),["anstar-6888","jis-ver2-hot","jis-v60-4-serving-hot"]);
 });
 test("Hoffmann remains 15/250, 2:00 crust and 2:30 drain; range bypass and ice remain separate",()=>{
   const h=get("hoffmann-clever-water-first");
@@ -319,7 +319,9 @@ test("Yong 180-degree two-serving candidates preserve separate original doses an
     assert.equal(r.recommendedRoast.display,"약배전");
     assert.equal(r.recommendedRoast.source.status,"confirmed");
     assert.match(r.notes.join(" "),/최종 푸어 1:40 표기/);
-    assert.deepEqual(r.grind.references,{});
+    assert.equal(r.grind.references.encore.basis,"conversion");
+    assert.equal(r.grind.references["k-ultra-no-rub"],undefined);
+    assert.equal(r.grind.references.e80,undefined);
     assert.equal(r.steps[0].trigger,"before-extraction");
     assert.equal(r.steps[0].waterDelta,undefined);
     assert.deepEqual(r.steps.filter(s=>s.actions.includes("tare")).map(s=>s.start),[0,10]);
@@ -473,4 +475,32 @@ test("Jung 484 full transcript confirms 80-degree optional dilution and independ
   assert.deepEqual(createBrewPlan(i,30).water,{brew:320,ice:200});
   assert.equal(createBrewPlan(h).totalInput,260);
   assert.match(h.notes.join(" "),/20g 원형에서 도징을 15g으로 줄일 때 물량 비례 축소 대신/);
+});
+
+test("static grinder references preserve source distinctions and original recipe scaling",()=>{
+  const all=[...auditCatalog,...multiServingCandidates,...additionalRecipes];
+  const find=id=>all.find(r=>r.id===id);
+  assert.equal(all.length,18);
+  assert.equal(find("tetsu-neo-2026").grind.references["k-ultra-no-rub"].value,8.5);
+  assert.equal(find("tetsu-neo-2026").grind.references["k-ultra-no-rub"].basis,"usage");
+  assert.equal(find("tetsu-neo-2026").grind.references.encore,undefined);
+  assert.deepEqual(find("switch-devil").grind.references.encore.value,{min:11,max:12});
+  assert.deepEqual(find("yong-reverse-2-serving-hot").grind.references.encore.value,{min:16,max:18});
+  assert.deepEqual(find("yong-reverse-2-serving-ice").grind.references.encore.value,{min:14,max:16});
+  assert.deepEqual(find("anstar-6888").grind.references.e80.value,{min:33,max:37});
+  assert.equal(find("anstar-6888").grind.references.e80.basis,"usage");
+  for(const [hot,ice] of [["jis-ver2-hot","jis-ver2-ice"],["jis-v60-4-serving-hot","jis-v60-4-serving-ice"]]){
+    assert.deepEqual(find(hot).grind,find(ice).grind);
+    for(const ref of Object.values(find(hot).grind.references)){
+      assert.equal(ref.basis,"conversion");
+      assert.match(ref.note,/낮은 신뢰도/);
+      assert.ok(ref.sources.some(s=>s.url.includes("defaultCoffeeProfiles.ts")&&s.status==="partial"));
+    }
+  }
+  for(const id of ["jis-484-15g-2026","jis-484-15g-2026-ice","jis-clever-1-11","jis-clever-1-11-ice"])assert.deepEqual(find(id).grind.references,{});
+  for(const r of all){
+    validateRecipe(r);
+    assert.deepEqual(createBrewPlan(r).grind,r.grind);
+    if(r.dosePolicy.type==="scalable")assert.deepEqual(createBrewPlan(r,r.dosePolicy.min).grind,r.grind);
+  }
 });
