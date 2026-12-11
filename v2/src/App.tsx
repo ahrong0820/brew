@@ -1,0 +1,127 @@
+import React, { useEffect, useMemo, useState } from "react";
+import type { Amount, BrewPlan, Grinder, GrindReference, Recipe, ScaledStep } from "./features/recipes/recipe.ts";
+import { createBrewPlan } from "./features/recipes/recipe.ts";
+import { filterRecipes, recipes, variants } from "./data/recipes/catalog.ts";
+import type { RecipeFilter } from "./data/recipes/catalog.ts";
+import { finishExtraction, formatTime, initialClock, nextPost, partition, pause, seconds, start, stepTime, timerView } from "./features/timer/clock.ts";
+
+const grinderNames: Record<Grinder,string>={"k-ultra-no-rub":"K-Ultra · 비접촉 영점",encore:"Baratza Encore",e80:"Holzklotz E80"};
+const brewerNames:Record<Recipe["brewer"],string>={v60:"V60",neo:"NEO",clever:"클레버",switch:"스위치","neo-switch":"NEO 스위치",other:"기타 드리퍼"};
+const actionNames: Record<ScaledStep["actions"][number],string>={pour:"물 붓기",wait:"대기",stir:"교반",open:"밸브 열기 / 배수",close:"밸브 닫기",tare:"영점 설정", "add-coffee":"원두 투입",bypass:"후가수",ice:"얼음",finish:"마무리"};
+const amount=(a:Amount|undefined|null,decimal=false)=>a===null?"미지정":a===undefined?"—":typeof a==="number"?(decimal?a.toFixed(1):String(a)):(decimal?a.min.toFixed(1):a.min)+"~"+(decimal?a.max.toFixed(1):a.max);
+const grams=(a:Amount|undefined|null)=>a==null?amount(a):amount(a)+"g";
+const iceText=(w:BrewPlan["water"])=>w.iceMinimum!==undefined?"최소 "+w.iceMinimum+"g":grams(w.ice);
+const basis=(r:GrindReference)=>r.basis==="direct"?"직접 추천":r.basis==="usage"?(r.calibration.includes("개인")?"개인 사용값":"실사용 참고"):"환산·추정 참고";
+const optionalBypass=new Set(["yong-neo-reverse-switch-hot","yong-reverse-2-serving-hot"]);
+
+function SourceLinks({sources}:{sources:readonly Recipe["sources"][number][]}){
+  return <ul className="sources">{sources.map((s,i)=><li key={s.url+i}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a><span className="source-status">{s.status==="confirmed"?"자료 확인":s.status==="partial"?"부분 확인":"미검토"}</span>{s.location&&<small>{s.location}</small>}</li>)}</ul>;
+}
+function GrinderPanel({plan,grinder,setGrinder,disabled}:{plan:BrewPlan;grinder:Grinder;setGrinder:(g:Grinder)=>void;disabled:boolean}){
+  const ref=plan.grind.references[grinder];
+  return <section className="panel"><div className="section-heading"><h2>분쇄도</h2><label className="sr-only" htmlFor="grinder">그라인더</label><select id="grinder" value={grinder} disabled={disabled} onChange={e=>setGrinder(e.target.value as Grinder)}>{Object.entries(grinderNames).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></div>
+    <div className="grind-main"><span className="eyebrow">{ref?basis(ref):"선택한 영점의 추천값"}</span><strong>{ref?amount(ref.value,grinder==="k-ultra-no-rub"):"미확인"}</strong>{ref&&<small>{ref.calibration}</small>}</div>
+    {ref?.note&&<p className="muted">{ref.note}</p>}
+    {!ref&&<p className="muted">원본의 분쇄 안내와 실제 배수 시간으로 조정하세요. 미확인 숫자를 임의로 채우지 않습니다.</p>}
+    <p><b>원본 안내</b><br/>{plan.grind.original}</p>
+    {grinder==="k-ultra-no-rub"&&plan.grind.externalReferences?.map((r,i)=><div key={i} className="external"><b>외부 참고 · 영점 미확인</b><strong>{amount(r.value,true)}</strong><small>{basis(r)} · {r.note}</small><SourceLinks sources={r.sources}/></div>)}
+    {ref&&<details><summary>분쇄도 근거</summary><SourceLinks sources={ref.sources}/></details>}
+  </section>;
+}
+function StepInfo({step,plan}:{step:ScaledStep;plan:BrewPlan}){
+  return <div className="step-info">
+    <div className="action-tags">{step.actions.map(a=><span key={a}>{actionNames[a]}</span>)}</div>
+    {step.waterDelta!==undefined&&<div className="step-metrics"><div><small>이번 주입</small><b>{step.waterDelta}g</b></div><div><small>저울 목표</small><b>{step.scaleTarget}g</b></div><div><small>실제 누적 투입</small><b>{step.actualBrewTotal}g</b></div></div>}
+    {step.actions.includes("tare")&&<div className="tare">저울 0g으로 설정 <small>실제 투입수 {step.actualBrewTotal}g 유지</small></div>}
+    {step.bypass!==undefined&&<div className="addition">후가수 <b>{grams(step.bypass)}</b>{optionalBypass.has(plan.recipeId)&&<small>선택 희석 · 생략 가능</small>}</div>}
+    {step.ice!==undefined&&<div className="addition">얼음 <b>{step.iceMinimum!==undefined?"최소 "+step.iceMinimum+"g":grams(step.ice)}</b>{step.ice===null&&step.iceMinimum===undefined&&<small>원본에 질량 미지정</small>}</div>}
+    <p>{step.cue}</p>{plan.scaled&&<small className="muted">안내 문구는 원본 기준입니다. 계량은 위 계산값을 따르세요.</small>}
+  </div>;
+}
+function Catalog({onSelect}:{onSelect:(r:Recipe)=>void}){
+  const [filter,setFilter]=useState<RecipeFilter>({search:"",style:"all",brewer:"all"});
+  const list=filterRecipes(filter);
+  return <main className="shell"><header className="page-head"><div><span className="eyebrow">BREW DESK / 2.0</span><h1>레시피</h1><p>원본 레시피에서 시작하는 나만의 브루잉</p></div><span className="count">{recipes.length} recipes</span></header>
+    <section className="filters" aria-label="레시피 필터">
+      <label className="sr-only" htmlFor="search">레시피 검색</label><input id="search" type="search" placeholder="레시피, 바리스타, 드리퍼 검색" value={filter.search} onChange={e=>setFilter({...filter,search:e.target.value})}/>
+      <div className="filter-row"><div className="segments" aria-label="음료 종류">{(["all","hot","iced"] as const).map(s=><button key={s} type="button" aria-pressed={filter.style===s} onClick={()=>setFilter({...filter,style:s})}>{s==="all"?"전체":s==="hot"?"HOT":"ICE"}</button>)}</div><label className="sr-only" htmlFor="brewer">드리퍼</label><select id="brewer" value={filter.brewer} onChange={e=>setFilter({...filter,brewer:e.target.value as RecipeFilter["brewer"]})}><option value="all">모든 드리퍼</option>{Object.entries(brewerNames).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></div>
+    </section><p className="list-caption" aria-live="polite">{list.length}개 레시피</p>
+    <div className="recipe-grid">{list.map(r=><button type="button" key={r.id} className="recipe-card" data-recipe-id={r.id} onClick={()=>onSelect(r)}><div className="card-top"><span className={"style-pill "+r.style}>{r.style==="hot"?"HOT":"ICE"}</span><span>{brewerNames[r.brewer]}</span></div><h2>{r.name}</h2><span className="muted">{r.barista}</span><div className="card-meta"><span>{r.dose}g / {r.water.brew}g</span><span>{formatTime(r.timing.targetSeconds)}</span><span className="arrow" aria-hidden="true">→</span></div>{r.temperature.status==="app-default"&&<small className="reference">참고 온도 적용</small>}</button>)}</div>
+    {!list.length&&<p className="empty">검색 결과가 없습니다. 검색어 또는 필터를 변경하세요.</p>}
+    <footer>원본 레시피 · 분쇄도 출처 구분 · 자동 추천 없음</footer>
+  </main>;
+}
+function Brew({recipe,grinder,setGrinder,onBack,onVariant}:{recipe:Recipe;grinder:Grinder;setGrinder:(g:Grinder)=>void;onBack:()=>void;onVariant:(r:Recipe)=>void}){
+  const [dose,setDose]=useState(recipe.dose);
+  const [clock,setClock]=useState(initialClock);
+  const [now,setNow]=useState(()=>performance.now());
+  const [checked,setChecked]=useState<string[]>([]);
+  const [instantChecked,setInstantChecked]=useState<string[]>([]);
+  const plan=useMemo(()=>createBrewPlan(recipe,dose),[recipe,dose]);
+  const {pre,timed,post}=partition(plan);
+  const elapsed=seconds(clock,now),view=timerView(plan,elapsed);
+  const ready=clock.phase==="ready",locked=!ready;
+  const preReady=pre.every(s=>checked.includes(s.id));
+  const siblings=variants(recipe);
+  useEffect(()=>{
+    if(clock.phase!=="running")return;
+    const tick=()=>setNow(performance.now());
+    tick();const handle=window.setInterval(tick,100);
+    document.addEventListener("visibilitychange",tick);
+    return ()=>{clearInterval(handle);document.removeEventListener("visibilitychange",tick);};
+  },[clock.phase]);
+  const act=(fn:(n:number)=>void)=>{const n=performance.now();setNow(n);fn(n);};
+  const reset=()=>{setClock(initialClock());setChecked([]);setInstantChecked([]);setNow(performance.now());};
+  const goBack=()=>{if(ready||clock.phase==="done"||window.confirm("진행 중인 추출을 종료하고 목록으로 돌아갈까요?"))onBack();};
+  const toggle=(id:string)=>setChecked(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
+  const completionLabel=recipe.id.startsWith("jis-484-")?"드리퍼 분리 확인":recipe.id==="switch-devil"?"추출 종료 확인":"실제 배수 완료 확인";
+  return <main className="shell brew-shell">
+    <nav className="top-nav"><button className="text-button" onClick={goBack}>← 레시피</button><span className="eyebrow">BREW DESK / 2.0</span></nav>
+    <header className="page-head"><div><div className="card-top"><span className={"style-pill "+recipe.style}>{recipe.style==="hot"?"HOT":"ICE"}</span><span>{brewerNames[recipe.brewer]} · {recipe.barista}</span></div><h1>{recipe.name}</h1>{recipe.temperature.status==="app-default"&&<p className="reference">참고 온도 적용 · 공식 직접값과 구분</p>}</div></header>
+    {siblings.length>1&&<div className="segments variant" aria-label="레시피 변형">{siblings.map(r=><button key={r.id} disabled={locked} aria-pressed={r.id===recipe.id} onClick={()=>onVariant(r)}>{r.style==="hot"?"HOT":"ICE"}</button>)}</div>}
+    <div className="brew-layout">
+      <div className="brew-main">
+        <section className="panel setup"><div className="section-heading"><h2>추출 준비</h2><span className="muted">원본 {recipe.dose}g</span></div>
+          <div className="dose-row"><div><span className="eyebrow">원두량</span><strong>{dose}g</strong></div>{recipe.dosePolicy.type==="scalable"?<div className="dose-buttons"><button aria-label="원두 1g 감소" disabled={locked||dose<=recipe.dosePolicy.min} onClick={()=>{setDose(d=>d-1);setChecked([]);}}>−</button><button aria-label="원두 1g 증가" disabled={locked||dose>=recipe.dosePolicy.max} onClick={()=>{setDose(d=>d+1);setChecked([]);}}>+</button><button className="small-button" disabled={locked||dose===recipe.dose} onClick={()=>{setDose(recipe.dose);setChecked([]);}}>원본</button></div>:<span className="muted">공식 다인분 · 고정 도징</span>}</div>
+          <div className="metrics"><div><small>추출수</small><b>{plan.water.brew}g</b></div><div><small>추출 비율</small><b>1:{(plan.water.brew/plan.dose).toFixed(2)}</b></div><div><small>물 온도</small><b>{plan.temperature.display}</b></div>{plan.water.bypass!==undefined&&<div><small>후가수{optionalBypass.has(recipe.id)?" · 선택":""}</small><b>{grams(plan.water.bypass)}</b></div>}{plan.water.ice!==undefined&&<div><small>얼음</small><b>{iceText(plan.water)}</b></div>}{recipe.recommendedRoast&&<div><small>추천 배전도</small><b>{recipe.recommendedRoast.display}</b></div>}</div>
+          <p className="muted">명목 총 투입량 {plan.totalInput===null?"미확정":grams(plan.totalInput)} · 음료 수율과 다름{optionalBypass.has(recipe.id)?" · 권장 희석 포함":""}</p>
+          {plan.adjustment&&<p className="reference">{plan.adjustment} 원두량 변경은 앱의 물량 비례 계산입니다.</p>}
+        </section>
+        <section className="panel timer" aria-label="추출 타이머"><div className="section-heading"><h2>추출 타이머</h2><span className="timer-status">{({ready:"준비",running:"추출 중",paused:"일시정지",post:"추출 후 처리",done:"완료"} as const)[clock.phase]}</span></div>
+          <div className="timer-face"><span className="eyebrow">{ready?"시작 전":clock.phase==="post"||clock.phase==="done"?"실제 추출 시간":"경과 시간"}</span><strong role="timer" aria-live="off">{formatTime(elapsed)}</strong><span>목표 {plan.timing.range?formatTime(plan.timing.range.min)+"~"+formatTime(plan.timing.range.max):formatTime(plan.timing.targetSeconds)}</span></div>
+          <progress aria-label="목표 시간 진행률" max={plan.timing.targetSeconds} value={Math.min(elapsed,plan.timing.targetSeconds)}/>
+          {ready&&pre.length>0&&<div className="preparation"><h3>시작 전 확인</h3>{pre.map(s=><div className="prep-item" key={s.id}><label><input type="checkbox" checked={checked.includes(s.id)} onChange={()=>toggle(s.id)}/><b>{s.label}</b></label><StepInfo step={s} plan={plan}/></div>)}</div>}
+          {(ready||clock.phase==="running"||clock.phase==="paused")&&view.active&&<div className="active-step" aria-live="polite">
+            {view.instants.map(s=><div key={s.id} className="instant"><h3>{stepTime(s)} · {s.label}</h3><StepInfo step={s} plan={plan}/>{!ready&&<label className="inline-check"><input type="checkbox" checked={instantChecked.includes(s.id)} onChange={()=>setInstantChecked(p=>p.includes(s.id)?p.filter(x=>x!==s.id):[...p,s.id])}/>이 동작 확인</label>}</div>)}
+            <span className="eyebrow">{ready?"첫 단계":view.overTarget?"목표 시간 도달 · 실제 상태 확인":"현재 안내"}</span><h3>{view.active.label}</h3><StepInfo step={view.active} plan={plan}/>
+            {view.next&&!view.overTarget&&<p className="next">다음 {formatTime(view.next.start)} · {view.next.label}</p>}
+          </div>}
+          {clock.phase==="post"&&post[clock.postIndex]&&<div className="active-step" aria-live="polite"><span className="eyebrow">수동 마무리 {clock.postIndex+1}/{post.length}</span><h3>{post[clock.postIndex].label}</h3><StepInfo step={post[clock.postIndex]} plan={plan}/></div>}
+          {clock.phase==="done"&&<div className="active-step"><h3>추출 완료</h3><p>실제 종료 시각 {formatTime(elapsed)} · 원두 {plan.dose}g</p></div>}
+          {plan.timing.note&&<p className="muted">{plan.timing.note}</p>}
+          <div className="timer-buttons">
+            {ready&&<button className="primary" disabled={!preReady} onClick={()=>act(n=>setClock(c=>start(c,n)))}>추출 시작</button>}
+            {clock.phase==="running"&&<button className="secondary" onClick={()=>act(n=>setClock(c=>pause(c,n)))}>일시정지</button>}
+            {clock.phase==="paused"&&<button className="secondary" onClick={()=>act(n=>setClock(c=>start(c,n)))}>계속</button>}
+            {(clock.phase==="running"||clock.phase==="paused")&&<button className="primary" disabled={!view.canFinish} onClick={()=>act(n=>setClock(c=>finishExtraction(c,plan,n)))}>{completionLabel}</button>}
+            {clock.phase==="post"&&<><button className="primary" onClick={()=>setClock(c=>nextPost(c,plan))}>이 단계 완료</button>{post[clock.postIndex]?.bypass!==undefined&&optionalBypass.has(recipe.id)&&<button className="secondary" onClick={()=>setClock(c=>nextPost(c,plan))}>희석 생략</button>}</>}
+            {clock.phase==="done"&&<button className="primary" onClick={reset}>다시 추출</button>}
+            {locked&&clock.phase!=="done"&&<button className="text-button" onClick={()=>{if(window.confirm("타이머를 초기화할까요?"))reset();}}>초기화</button>}
+          </div>
+          {!ready&&view.overTarget&&(clock.phase==="running"||clock.phase==="paused")&&<p className="reference">목표 시간은 자동 종료 시각이 아닙니다. 원본 종료 조건에 따라 확인 버튼을 누르세요.</p>}
+        </section>
+      </div>
+      <div className="brew-side">
+        <GrinderPanel plan={plan} grinder={grinder} setGrinder={setGrinder} disabled={locked}/>
+        <section className="panel"><h2>전체 타임라인</h2><ol className="timeline">{[...pre,...timed,...post].map(s=><li key={s.id} className={s.id===view.active?.id&&(ready||clock.phase==="running"||clock.phase==="paused")?"current":""}><time>{stepTime(s)}</time><div><b>{s.label}</b>{s.waterDelta!==undefined&&<small>+{s.waterDelta}g · 저울 {s.scaleTarget}g</small>}{s.actions.includes("tare")&&<small>저울 0g · 실투입 {s.actualBrewTotal}g</small>}{s.bypass!==undefined&&<small>{grams(s.bypass)}</small>}{s.ice!==undefined&&<small>{s.iceMinimum!==undefined?"최소 "+s.iceMinimum+"g":grams(s.ice)}</small>}<details><summary>안내</summary><p>{s.cue}</p></details></div></li>)}</ol></section>
+        <section className="panel"><details><summary>원본 안내 및 출처</summary>{recipe.notes.map((n,i)=><p className="muted" key={i}>{n}</p>)}<SourceLinks sources={recipe.sources}/></details></section>
+      </div>
+    </div><footer>타이머는 안내용입니다. 화면을 닫거나 새로고침하면 현재 추출은 저장되지 않습니다.</footer>
+  </main>;
+}
+export function App(){
+  const [recipe,setRecipe]=useState<Recipe|null>(null);
+  const [grinder,setGrinder]=useState<Grinder>("k-ultra-no-rub");
+  const select=(r:Recipe|null)=>{setRecipe(r);window.scrollTo({top:0,behavior:"instant"});};
+  return recipe?<Brew key={recipe.id} recipe={recipe} grinder={grinder} setGrinder={setGrinder} onBack={()=>select(null)} onVariant={select}/>:<Catalog onSelect={select}/>;
+}
