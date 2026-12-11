@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.7";
+const revision = "audit-2026-12-11.8";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Official=evidence("https://www.youtube.com/watch?v=Q3CbFCF5CD4","정인성 공식 2026-02-14 484 개정판 설명란","confirmed","15g, Steadfast, 약배전~강배전, HOT 가수100g, ICE 얼음100g; 03:12 설명, 05:35 추출 영상");
@@ -49,9 +49,9 @@ const anstar:Recipe={
 const ver2:Recipe={
   id:"jis-ver2-hot",name:"정인성 국룰 Ver 2.0 HOT",barista:"정인성",brewer:"v60",style:"hot",revision,review:"draft",
   dose:18,dosePolicy:scalable,water:{brew:220,bypass:{min:60,max:80}},temperature:{display:"90℃ 이상",status:"unreviewed"},
-  grind:{original:"950~1050μm (기존 등록값)",references:{}},timing:{targetSeconds:170,range:{min:150,max:170}},
+  grind:{original:"공식 분쇄도 미확인",references:{}},timing:{targetSeconds:170,range:{min:150,max:170}},
   steps:[...pours([0,40,70,100],[40,60,60,60],170),bypassStep(170,{min:60,max:80})],
-  notes:["Coffimer의 18g 개정판 및 양지원 바리스타의 2026-06-01 재전사에서 18g/220g·90℃ 이상·40/60/60/60g·0:40/1:10/1:40·2:30–2:50·가수60–80g 일치. 재전사의 약배전 권장과 다른 커뮤니티의 전 배전도 가능 주장은 상충하므로 공식 설명/발화 직접 확인 전 배전도 미등록. 950–1050μm 기존 수치 역시 직접 확인 필요."],
+  notes:["Coffimer의 18g 개정판 및 양지원 바리스타의 2026-06-01 재전사에서 18g/220g·90℃ 이상·40/60/60/60g·0:40/1:10/1:40·2:30–2:50·가수60–80g 일치. 재전사의 약배전 권장과 다른 커뮤니티의 전 배전도 가능 주장은 상충하므로 공식 설명/발화 직접 확인 전 배전도 미등록. 기존 950–1050μm는 공식 근거를 확보하지 못하여 원본 분쇄도 표시에서 제거하고 이 메모에만 보존. 양지원 영상 설명의 C40 26클릭(약배전 기준), EK43s 13.5–14.5도 정인성 직접 권장값이 아니므로 원본 수치로 등록하지 않음. 220g은 투입수이며 음료 수율이 아님. 이전 20g 4666의 92℃ 이상·30초 간격·80–100g 가수를 Ver 2.0에 혼합하지 않음."],
   sources:[unreviewed("https://www.youtube.com/watch?v=i7Q-pvahrXw","정인성 공식 Ver 2.0"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=482301","공식 링크와 제목을 재인용한 게시물"),evidence("https://www.coffimer.com/","18g HOT 개정판 요약"),evidence("https://allsnsrank.com/youtube/video/4LVBUmpNbB8","양지원 바리스타 영상 설명: HOT 타임라인·온도·가수 교차확인","partial","2026-06-01 영상 설명; 정인성의 직접 발화가 아님"),evidence("https://community.unspecialty.com/recipe/c/8830953f-6ec2-47f0-bac1-ffe4c8923f9c","이전 4666 원본(20g, 30초 간격)과의 버전 구별","partial")]
 };
 const jis484:Recipe={
@@ -59,8 +59,8 @@ const jis484:Recipe={
   dose:15,dosePolicy:scalable,water:{brew:160,bypass:100},temperature:{display:"공식 온도 미확인",status:"unknown"},
   grind:{original:"공식 분쇄도 미확인",references:{}},recommendedRoast:{display:"약배전~강배전",source:jis484Official},timing:{targetSeconds:170,note:"2/21 영상 기반 구뜨 전사의 추출 목표; 2/14 원본 화면 확인 전 임시값"},
   steps:[...pours([0,60,120],[40,80,40],170),bypassStep(170,100)],
-  notes:["공식 2/14 설명란: 15g에서도 기존 484 유지, Steadfast 사용, 약배전~강배전, HOT 가수100g, ICE 서버 얼음100g. 다른 도구는 분쇄도 소폭 조절 가능. 같은 채널의 2/21 개정판 소개 영상과 연결된 구뜨 전사에서 40–80–40g·0:00/1:00/2:00·2:50 추출·96℃·C40 25클릭을 제시하나 드리퍼 표기가 Melitta라 공식 설명과 다름. 이전 30–60–30g보다 근거가 있는 40–80–40g을 계산 테스트용 후보로 교체했으며, 직접 영상 확인 전 정식 공개 금지. 온도 및 분쇄도는 미확인 유지. 2021 공식 2인분 영상에서도 원형 40–80–40g 명칭 확인."],
-  sources:[jis484Official,jis484Short,evidence("https://www.youtube.com/watch?v=OzSZU_psTxY","2021-02-07 공식 2인분 243 설명란에서 원형 40–80–40g 언급","confirmed","원형 명칭 확인용; 2026 15g 수치의 직접 근거 아님"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=524872","영상 설명 재인용: 15g, 484, HOT 후가수100g"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=712535","사용 도구·영상 링크 재인용"),evidence("https://goutte.me/recipes/484-15g-yuoloe","2차 전사: 40–80–40g, 96℃, 추출 2:50; 기존 수치와 충돌","partial","원본 확인 필요")]
+  notes:["공식 2/14 설명란: 15g에서도 기존 484 유지, Steadfast 사용, 약배전~강배전, HOT 가수100g, ICE 서버 얼음100g. 다른 도구는 분쇄도 소폭 조절 가능. 같은 채널의 2/21 개정판 소개 영상과 연결된 구뜨 전사에서 40–80–40g·0:00/1:00/2:00·2:50 추출·96℃·C40 25클릭을 제시하나 드리퍼 표기가 Melitta라 공식 설명과 다름. 이전 30–60–30g보다 근거가 있는 40–80–40g을 계산 테스트용 후보로 교체했으며, 직접 영상 확인 전 정식 공개 금지. 온도 및 분쇄도는 미확인 유지. 2021 공식 2인분 영상에서 원형 40–80–40g 명칭 확인. 2022-11-23 룰커피 협업 매장 자료도 20g 원형의 40–80–40g을 확인하지만, 이것이 2026년 15g 버전의 직접 시연 근거는 아님. 기존 20g 레시피의 온도 및 후가수 조건을 15g 개정판에 혼합하지 않음."],
+  sources:[jis484Official,jis484Short,evidence("https://www.youtube.com/watch?v=OzSZU_psTxY","2021-02-07 공식 2인분 243 설명란에서 원형 40–80–40g 언급","confirmed","원형 명칭 확인용; 2026 15g 수치의 직접 근거 아님"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=524872","영상 설명 재인용: 15g, 484, HOT 후가수100g"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=712535","사용 도구·영상 링크 재인용"),evidence("https://goutte.me/recipes/484-15g-yuoloe","2차 전사: 40–80–40g, 96℃, 추출 2:50; 기존 수치와 충돌","partial","이번 재접속 제한. 이전 조사 기록이며 원본 확인 필요"),evidence("https://lounge.eoseye.com/STORIES/20221123.html","2022-11-23 룰커피 협업 매장: 20g 원형 40–80–40g 사용","partial","원형 확인용; 2026년 저도징 버전의 수치 증명 아님")]
 };
 const yongSource=alphaDirect;
 const yongSecondary=evidence("https://goutte.me/recipes/15g-new-ver-hario-alpha-zs3vra","영상 기반 2차 자료: 230g 추출, 선택 가수10g, 2:30 종료, C40 23클릭","partial","추출 과정 및 그라인더 환산");
@@ -104,7 +104,7 @@ const hoffmann:Recipe={
   sources:[unreviewed("https://www.youtube.com/watch?v=RpOdennxP24","호프만 원본 영상"),hoffmannTranscript,evidence("https://www.timer.coffee/recipes/clever-dripper/james-hoffmann-ultimate-clever-dripper-recipe/","2차 자료: 15g/250g, 2:30 배수"),evidence("https://unpacking.coffee/recipes/58-james-hoffmanns-ultimate-clever-dripper-technique","2차 자료: 2:00 크러스트, 2:30 배수; 18g/300g 변형")]
 };
 const auditedFour:Recipe={...fourServing,revision,review:"confirmed",temperature:{display:"90℃ 이상",status:"verified"},sources:[jisFourOfficial,evidence("https://goutte.me/recipes/v60-4-hot-opvam4","50g/550g·200/200/150g·후가수300g 교차확인")],notes:[...fourServing.notes,"공식 설명란 확인. 실제 물량 기준 추출비 1:11(50g/550g), 3분은 표면 물이 사라지고 서버로 방울이 떨어지는 상태 관찰 시점. 추출 완료 후 300±50g 후가수. 목표 TDS 1.10~1.30%. 흰색 필터 무린싱, 갈색 필터 충분히 린싱. ICE 서버 얼음300g은 별도 레시피 후보."]};
-const auditedClever:Recipe={...clever,revision,temperature:{display:"90℃ 이상 (기존 영상 화면 등록값, 재확인 필요)",status:"unreviewed"},grind:{original:"공식 수치 미확인; 목표 배수 3:20~3:40에 맞춤",references:{}},sources:[jisCleverOfficial,evidence("https://coffee4m.com/미스터-클레버-커피-레시피-정인성-바리스타/","2023-03-04 이전 1:12 전사와 버전 구별","partial")],notes:[...clever.notes,"2023-09-07 공식 개정 설명란에서 핵심 1:11 레시피와 HOT 80–100g 가수·ICE 서버 얼음100g 및 비율 유지 시 1–4인분 적용 확인. 현재 8–40g 앱 입력 정책은 별도 드리퍼 용량 검토 대상. 기존 90℃ 이상은 영상 화면 재확인 필요; 설명란만으로는 온도·분쇄도 수치·권장 배전도 미확인."]};
+const auditedClever:Recipe={...clever,revision,temperature:{display:"공식 온도 미확인",status:"unknown"},grind:{original:"공식 수치 미확인; 목표 배수 3:20~3:40에 맞춤",references:{}},sources:[jisCleverOfficial,evidence("https://coffee4m.com/미스터-클레버-커피-레시피-정인성-바리스타/","2023-03-04 이전 1:12 전사와 버전 구별","partial")],notes:[...clever.notes,"2023-09-07 공식 개정 설명란에서 핵심 1:11 레시피와 HOT 80–100g 가수·ICE 서버 얼음100g 및 비율 유지 시 1–4인분 적용 확인. 현재 8–40g 앱 입력 정책은 별도 드리퍼 용량 검토 대상. 기존 90℃ 이상은 영상 화면 직접 확인 근거가 없어 원본 표시에서 제거하고 이 메모에만 보존. 구버전 1:12의 95–98℃(2차 자료)는 개정 1:11에 적용하지 않음. 공식 설명란에는 온도·분쇄도 수치·권장 배전도 미기재. 핵심 물량과 단계는 공식 확인 완료하였으나 전체 검증 상태는 draft 유지. 공식 가이드는 추출수 1:11 및 희석/얼음 원두량의 4–5배. 실제 드리퍼 허용량을 넘는 다인분은 별도 검토."]};
 const auditedSwitchHot:Recipe={
   ...switchHot,revision,review:"confirmed",
   water:{brew:230,bypass:10},temperature:{display:"92℃",status:"verified"},
