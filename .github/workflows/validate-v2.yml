@@ -1,4 +1,4 @@
-name: Brew Desk v2 domain validation
+name: Brew Desk v2 validation
 on:
   push:
     branches: [rebuild/v2]
@@ -15,7 +15,31 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22.13.0
-      - name: Domain behavior tests
+      - name: Domain and timer behavior tests
         run: node --experimental-strip-types --test v2/tests/*.test.mjs
       - name: Strict standalone type check
-        run: npm exec --yes --package=typescript@5.9.3 -- tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions v2/src/features/recipes/recipe.ts v2/src/data/recipes/draftFixtures.ts v2/src/data/recipes/auditCatalog.ts
+        run: npm exec --yes --package=typescript@5.9.3 -- tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions v2/src/features/recipes/recipe.ts v2/src/features/timer/clock.ts v2/src/data/recipes/catalog.ts v2/src/data/recipes/draftFixtures.ts v2/src/data/recipes/auditCatalog.ts
+  ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.13.0
+      - name: Install isolated v2 dependencies
+        run: npm install --no-package-lock
+      - name: Type check and production build
+        run: npm run build
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Mobile browser smoke
+        run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brew-desk-v2-preview
+          path: v2/dist
+          if-no-files-found: error
