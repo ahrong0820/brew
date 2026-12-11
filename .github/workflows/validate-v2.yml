@@ -30,17 +30,12 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22.13.0
-      - name: Install isolated v2 dependencies
-        run: npm install
-      - name: Generate dependency lock for review
-        run: |
-          echo 'BEGIN_V2_LOCK'
-          cat package-lock.json
-          echo 'END_V2_LOCK'
-      - name: Inspect npm dependency advisories
-        run: |
-          npm audit --json > /tmp/brew-v2-audit.json || true
-          node -e 'const a=require("/tmp/brew-v2-audit.json"); console.log(JSON.stringify({error:a.error,metadata:a.metadata,vulnerabilities:a.vulnerabilities},null,2)); if(a.error||!a.metadata) process.exit(1)'
+      - name: Install locked v2 dependencies
+        run: npm ci
+      - name: Security audit including development dependencies
+        run: npm audit --audit-level=low
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=low
       - name: Type check and production build
         run: npm run build
       - name: Install browser
