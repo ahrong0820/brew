@@ -312,10 +312,12 @@ test("Yong 180-degree two-serving candidates preserve separate original doses an
   assert.deepEqual(multiServingCandidates.map(r=>r.id),["yong-reverse-2-serving-hot","yong-reverse-2-serving-ice"]);
   for(const r of multiServingCandidates){
     validateRecipe(r);
-    assert.equal(r.review,"draft");
+    assert.equal(r.review,"confirmed");
     assert.equal(r.dosePolicy.type,"fixed");
     assert.equal(r.temperature.display,"초반 100℃ → 후반 80℃");
-    assert.equal(r.recommendedRoast,undefined);
+    assert.equal(r.recommendedRoast.display,"약배전");
+    assert.equal(r.recommendedRoast.source.status,"confirmed");
+    assert.match(r.notes.join(" "),/최종 푸어 1:40 표기/);
     assert.deepEqual(r.grind.references,{});
     assert.equal(r.steps[0].trigger,"before-extraction");
     assert.equal(r.steps[0].waterDelta,undefined);
@@ -336,7 +338,12 @@ test("Yong 180-degree two-serving candidates preserve separate original doses an
   assert.deepEqual(h.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,40,110]);
   assert.deepEqual(i.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,40,115]);
   assert.match(h.steps.find(s=>s.id==="p3").cue,/290g부터 센터 푸어/);
-  assert.equal(h.water.bypass,25);assert.equal(createBrewPlan(h).totalInput,385);
+  assert.deepEqual(h.water.bypass,{min:25,max:50});assert.deepEqual(createBrewPlan(h).totalInput,{min:385,max:410});
+  assert.deepEqual(h.steps.at(-1).bypass,{min:25,max:50});
+  assert.match(h.grind.original,/EK43 12.5.*26클릭.*0.5~1 굵게/);
+  assert.match(i.grind.original,/EK43 11.5.*24클릭.*0.5~1 곱게/);
+  assert.match(h.timing.note,/4:30까지 허용/);
+  assert.match(i.timing.note,/4분 \/ 30초는 모호/);
   assert.match(h.steps.at(-1).cue,/미희석 가능/);
   assert.equal(i.water.ice,null);assert.equal(createBrewPlan(i).totalInput,null);
   assert.match(i.notes.join(" "),/238g/);
