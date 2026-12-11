@@ -194,8 +194,11 @@ export const auditCatalog:readonly Recipe[]=[kasuya46,auditedNeo,anstar,ver2,aud
 
 /** Separate official multi-serving candidates. Legacy auditCatalog stays exactly 12 recipes. */
 const reverseTwoServingSource=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#yong-reverse-2-serving-hot-ice","사용자 제공 용챔 180도 리버스 2인분 HOT·ICE 전체 자동 전사 검토 기록","confirmed","ICE 1:07–3:00 준비, 3:52–5:49 물량·영점·밸브, 5:51–7:04 시간·수율·급랭, 8:12–8:34 호환; HOT 전체 발화(1:14.4·25g/360g·100→80℃·시연3:30). 원본 영상 ID 및 화면 미확인");
+const reverseTwoServingHotDescription=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#용챔-리버스-2인분-사용자-제공-설명란","사용자 제공 25g HOT 영상 설명란 검토 기록","confirmed","약배전, EK43 12.5, C40 26, K-Ultra 평소 HOT보다 0.5~1 굵게, 100→80℃, 25~50g 희석, 4:30까지 허용. 최종 푸어 1:40 표기는 영상 발화 1:50 및 설명란 자체의 배출 종료 1:50과 충돌.");
+const reverseTwoServingIceDescription=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#용챔-리버스-2인분-사용자-제공-설명란","사용자 제공 30g ICE 영상 설명란 검토 기록","confirmed","약배전, EK43 11.5, C40 24, K-Ultra 평소 HOT보다 0.5~1 곱게, 100→80℃. 최종 푸어 1:40 표기는 영상 발화 1:55 및 설명란 자체의 배출 종료 1:55와 충돌. 종료 문구 4분 / 30초는 모호.");
 function reverseTwoServing(iced:boolean):Recipe{
   const dose=iced?30:25, brew=iced?300:360, last=iced?115:110, target=210;
+  const description=iced?reverseTwoServingIceDescription:reverseTwoServingHotDescription;
   const steps:Step[]=[
     {...step("preheat","예열 · 린싱",0,0,["close","wait"],"밸브 닫고 100℃ 물 120g으로 린싱·예열한 뒤 바로 배출하고 버리기. 다시 밸브 닫기. 예열수는 추출수에 포함하지 않음"),trigger:"before-extraction"},
     step("prewater","물 선투입",0,0,["close","pour"],"밸브 닫고 100℃ 물 선투입",40),
@@ -204,24 +207,25 @@ function reverseTwoServing(iced:boolean):Recipe{
     step("p2","추가 주입 · 침지 · 케틀 냉각",40,90,["pour","wait"],"밸브 닫힌 상태로 100℃ 물 추가 후 1:30까지 침지. 케틀의 남은 물은 상온수를 섞어 80℃로 낮춤",40),
     step("release","침지액 배출",90,last,["open","wait"],"밸브 열고 고여 있던 커피액을 충분히 배출. 후반 물 온도 80℃ 확인"),
     step("p3","80℃ 최종 푸어 · 배수",last,target,["pour","wait"],iced?"80℃ 물을 최종 저울 목표까지 주입하고 충분히 배수. 3:30~4:00 권장":"80℃ 물을 교반을 유도하며 붓고 저울 표시 290g부터 센터 푸어로 320g까지. 충분히 배수하고 시연은 3:30 밸브 닫아 종료",brew-80),
-    iced?{...step("ice","별도 얼음잔에 급랭",target,target,["ice"],"추출 완료 후 두 잔 분량을 나누어 얼음잔에 옮김. 원본 얼음 질량 미지정"),ice:null,trigger:"after-extraction"}:{...bypassStep(target,25),id:"dilute",label:"선택 희석",cue:"맛은 잘 표현되었으나 농도가 진하면 약 25g 희석. 미희석 가능; 필요 이상 희석하지 않기"}
+    iced?{...step("ice","별도 얼음잔에 급랭",target,target,["ice"],"추출 완료 후 두 잔 분량을 나누어 얼음잔에 옮김. 원본 얼음 질량 미지정"),ice:null,trigger:"after-extraction"}:{...bypassStep(target,{min:25,max:50}),id:"dilute",label:"선택 희석",cue:"맛이 잘 표현되었으나 진하면 약 25g부터 희석. 설명란 권장 25~50g, 기호에 따라 증량 가능. 미희석 가능"}
   ];
   return {
     id:iced?"yong-reverse-2-serving-ice":"yong-reverse-2-serving-hot",
     name:"용챔 리버스 180도 2인분 "+(iced?"ICE":"HOT"),barista:"용챔",brewer:"switch",
     style:iced?"iced":"hot",groupId:"yong-reverse-2-serving",tags:["2인분","180도","NEO Switch","Alpha Switch"],
-    revision:"candidate-2026-12-11.1",review:"draft",dose,dosePolicy:{type:"fixed"},
-    water:iced?{brew,ice:null}:{brew,bypass:25},
+    revision:"candidate-2026-12-11.2",review:"confirmed",dose,dosePolicy:{type:"fixed"},
+    water:iced?{brew,ice:null}:{brew,bypass:{min:25,max:50}},
     temperature:{display:"초반 100℃ → 후반 80℃",status:"verified"},
-    grind:{original:iced?"공식 수치 미확인. 기본 Hario 필터 사용 시 안내 분쇄도보다 조금 굵게":"기존 15g/20g HOT보다 조금 굵게, UFO 레시피와 유사(공식 수치 미확인)",references:{}},
-    timing:{targetSeconds:target,range:{min:210,max:240},note:"3:30 시연 종료; 원두와 필터에 따라 4분 이상도 가능. 강제 종료 규칙 아님."},
-    steps,sources:[reverseTwoServingSource],
+    grind:{original:iced?"EK43 11.5 / Comandante 24클릭 기준. 평소 HOT 나눠 붓기 대비 K-Ultra 0.5~1 곱게; EK43 순정·Ode 2 0.5칸 곱게, K6·Kinu Classic 5~10 곱게. 기본 Hario 필터 사용 시 조금 굵게":"EK43 12.5 / Comandante 26클릭 기준. 평소 HOT 나눠 붓기 대비 K-Ultra 0.5~1 굵게; EK43 순정·Ode 2 0.5칸 굵게, K6·Kinu Classic 5~10 굵게. UFO 레시피와 유사",references:{}},
+    recommendedRoast:{display:"약배전",source:description},
+    timing:{targetSeconds:target,range:{min:210,max:240},note:iced?"3:30 시연, 발화 권장 3:30~4:00. 설명란 종료 문구 4분 / 30초는 모호하여 범위를 변경하지 않음. 원두에 따라 초과 가능.":"3:30 시연, 발화상 대체로 4분 전후. 설명란은 4:30까지 허용. 3:30~4:00은 앱의 기준 안내 범위이며 강제 종료 아님."},
+    steps,sources:[description,reverseTwoServingSource],
     notes:[
-      "제공된 전체 자동 전사를 근거로 한 별도 2인분 후보. 원본 영상 ID·설명란·수치형 분쇄도 미확인. 추천 배전도 미언급. 15g NEO 리버스와 독립적이며 기존 12개 카탈로그에 아직 합치지 않음.",
-      "원본 다인분 도징 보존을 위해 앱은 고정 정책으로 모델링(제작자의 도징 변경 금지 발화 아님). 예열수120g은 버리므로 추출수 및 총 투입량에 불포함. 첫 두 푸어는 100℃, 마지막만 80℃. ICE 전반 100℃는 도입의 HOT과 동일한 온도 전환 안내 및 예열·추출 문맥 근거.",
+      "사용자 제공 전체 자동 전사와 영상 설명란 텍스트로 핵심 조건 확인 완료. 영상 ID·공개일·실제 영상 화면은 미확인. 별도 다인분 후보 목록을 유지하며 기존 12개 카탈로그에 아직 합치지 않음. 15g NEO 리버스와 독립적.",
+      "원본 다인분 도징 보존을 위해 앱은 고정 정책으로 모델링(제작자의 도징 변경 금지 발화 아님). 예열수120g은 버리므로 추출수 및 총 투입량에 불포함. 첫 두 푸어는 100℃, 마지막만 80℃. ICE 전반 100℃도 설명란에서 직접 확인.",
       "0초 첫 물 주입과 tare는 순차 동작, 10초 원두 투입 뒤 다시 tare. 이후 영점 금지. 저울 수치는 물만 포함. 온도 낮추는 상온수는 케틀에 넣는 준비용 물이고 추출수와 별도 합산하지 않음.",
-      iced?"02 필터 기준(01도 가능), 빠른 T90 또는 TH3 권장. 900mL 포트 상온수 약300mL, 600mL 약250mL 준비 예시. 실제 80℃ 확인. 시연 추출액 약238g은 음료 수율이지 총 투입수가 아님. 얼음량 원본 미지정, 19g 또는 15g 레시피 수치 전용 금지.":"900mL 포트 최대 눈금 기준 상온수 약210~220mL, 600mL 약150~160mL(조건에 따라 약120mL) 예시. 실제 80℃ 확인 및 필요시 재가열. 후반 280g 중 마지막30g 중앙 주입. 25g 희석은 선택 권장량, 미희석 시 총 투입수360g, 적용 시385g. 상한·필수량 아님. 시연은 시음 후22g 희석.",
-      "V60 Switch 기준, NEO·Alpha Switch는 분쇄도 조정하여 사용 가능. 실제 배수에 따라 종료하며 고정 시간 초과 금지 아님. 신규 그라인더 환산 및 배포 없음."
+      iced?"02 필터 기준(01도 가능), 빠른 T90 또는 TH3 권장. 900mL 포트 상온수 약300mL, 600mL 약250mL 준비 예시(영상 발화). 설명란은 상온수 15℃ 기준, 냉장수 약250mL라고 표기. 실제 80℃ 확인. 시연 추출액 약238g은 음료 수율이지 총 투입수가 아님. 얼음량 원본 미지정, 19g 또는 15g 레시피 수치 전용 금지.":"900mL 포트 최대 눈금 기준 상온수 약210~220mL, 600mL 약150~160mL(조건에 따라 약120mL) 예시. 실제 80℃ 확인 및 필요시 재가열. 후반 280g 중 마지막30g 중앙 주입. 설명란 희석 권장 25~50g, 발화 시작값 약25g. 미희석 시 총 투입수360g, 권장 희석 시385~410g. 상한·필수량 아님. 시연은 시음 후22g 희석. 설명란 냉각수는 15℃ 기준 약210~220mL(냉장수 약200mL), 600mL 포트 약150mL.",
+      "설명란의 최종 푸어 1:40 표기는 같은 설명란의 침지액 배출 종료( HOT 1:50 / ICE 1:55 ) 및 영상 발화와 충돌. 앱은 발화의 1:50 / 1:55를 유지하고 원문 충돌을 기록. HOT 4:30 허용과 ICE 종료 문구 모호성도 구분.","K-Ultra 상대 가이드의 기준은 평소 따뜻한 커피 나눠 붓기이며 개인 비접촉 영점 기준 절대값이 아님. Encore·E80 환산 없음. V60 Switch 기준, NEO·Alpha Switch는 분쇄도 조정하여 사용 가능. 실제 배수에 따라 종료. 신규 배포 없음."
     ]
   };
 }
