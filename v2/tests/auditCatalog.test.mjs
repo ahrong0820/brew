@@ -6,7 +6,7 @@ const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-s
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","anstar-6888","jis-v60-4-serving-hot","jis-484-15g-2026","yong-neo-reverse-switch-hot","switch-devil","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","tetsu-neo-2026","anstar-6888","jis-v60-4-serving-hot","jis-484-15g-2026","yong-neo-reverse-switch-hot","switch-devil","hoffmann-clever-water-first"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -56,7 +56,7 @@ test("4:6 balanced variant distinct from competition and Devil temperature split
   assert.match(get("tetsu-46").temperature.display,/93℃.*88℃.*83℃/);
   assert.equal(get("tetsu-neo-2026").recommendedRoast.display,"약배전");
   assert.equal(get("tetsu-neo-2026").temperature.status,"verified");
-  assert.equal(get("tetsu-neo-2026").review,"draft");
+  assert.equal(get("tetsu-neo-2026").review,"confirmed");
   assert.match(get("jis-484-15g-2026").notes.join(" "),/40–80–40g/);
   const d=get("switch-devil");
   assert.deepEqual(d.steps.map(s=>s.start),[0,30,75,105]);
@@ -200,13 +200,23 @@ test("Anstar, Neo Switch and Devil transcript conditions and evidence boundaries
   assert.ok(a.sources.some(s=>s.url.endsWith("uZs78TPm7ws")&&s.status==="confirmed"));
 });
 
-test("Neo and Alpha timeline evidence preserves source limits and no invented times",()=>{
+test("Neo transcript confirms timeline; Alpha retains source limits",()=>{
   const n=get("tetsu-neo-2026"), a=get("yong-light");
-  assert.equal(n.review,"draft");
+  assert.equal(n.review,"confirmed");
   assert.deepEqual(n.steps.map(s=>s.start),[0,30,45,60,75,90,105,120,135,150]);
   assert.deepEqual(n.steps.map(s=>s.waterDelta),Array(10).fill(30));
   assert.equal(n.timing.targetSeconds,210);
-  assert.match(n.notes.join(" "),/설명란만으로 0:15/);
+  assert.match(n.notes.join(" "),/첫 뜸 30초 및 이후 15초 간격/);
+  assert.match(n.grind.original,/40클릭이 안정적인 시작값/);
+  assert.match(n.timing.note,/실제 방울이 떨어지는 것이 끝날 때까지/);
+  assert.match(n.steps[0].cue,/30초 뜸들이기/);
+  assert.match(n.steps.at(-1).cue,/실제 배수 완료까지/);
+  assert.equal(n.recommendedRoast.display,"약배전");
+  assert.ok(n.sources.some(s=>s.status==="confirmed"&&s.label.includes("번역 자막 캡처")));
+  assert.match(n.notes.join(" "),/15g\/225g/);
+  assert.equal(createBrewPlan(n,15).water.brew,225);
+  assert.equal(createBrewPlan(n,15).steps.reduce((sum,s)=>sum+(s.waterDelta??0),0),225);
+  assert.deepEqual(createBrewPlan(n,15).grind,n.grind);
   assert.equal(a.review,"draft");
   assert.deepEqual(a.steps.slice(0,-1).map(s=>s.start),[0,40,75,105]);
   assert.deepEqual(a.steps.slice(0,-1).map(s=>s.waterDelta),[40,70,80,40]);
