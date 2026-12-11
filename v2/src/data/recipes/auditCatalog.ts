@@ -7,7 +7,10 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11";
+const revision = "audit-2026-12-11.2";
+const measuredSource=evidence("https://github.com/daniilr/grinder-converter/tree/f49effab558397126370b66afc8f191436bde897/src/grinders","공개 4구간 체분포 데이터; C40·Encore 실측 행 비교", "partial","comandante-c40.ts, baratza-encore.ts; normalized Bray–Curtis distance");
+const alphaDirect=evidence("https://www.youtube.com/watch?v=u7X9Okb3F4s","용챔 공식 영상 설명란: 온도·권장 배전도·분쇄도·물량·시간","confirmed","추출 레시피 및 분쇄도 가이드");
+const hoffmannTranscript=evidence("https://lilys.ai/en/notes/670082","호프만 원본 발화 전사: 15g/250g, 끓인 직후, 2:00/2:30/약 1분 배수","confirmed","01:38, 03:55–05:44; 영상 직접 재생은 접근 제한");
 const step = (id:string,label:string,start:number,end:number,actions:Step["actions"],cue:string,waterDelta?:number):Step =>
   ({id,label,start,end,actions,cue,...(waterDelta===undefined?{}:{waterDelta})});
 const pours = (starts:number[],amounts:number[],end:number):Step[] =>
@@ -22,7 +25,7 @@ const auditedNeo:Recipe={...neo,revision,sources:[neoSource,neoDetail,neoRoast],
 const kasuya46:Recipe={
   id:"tetsu-46",name:"테츠 카스야 4:6 기본형",barista:"테츠 카스야",brewer:"v60",style:"hot",revision,review:"draft",
   dose:20,dosePolicy:scalable,water:{brew:300},temperature:{display:"92℃",status:"unreviewed"},
-  grind:{original:"굵은 분쇄 (4:6 원리)",references:{}},timing:{targetSeconds:210},
+  grind:{original:"굵은 분쇄 (4:6 원리)",references:{encore:{value:{min:20,max:24},basis:"usage",calibration:"기본형 Encore 사용 후기; 내부 보정 미확인",sources:[evidence("https://www.reddit.com/r/Coffee/comments/igzw58","4:6 Encore 20 및 24 이상 사용 사례; 60g×5 제안","partial","2020-08-28 댓글")],note:"20 사용자는 50/70 변형, 24 사용자는 약배전 4:6. 균형형에서 검증된 동일 조건 범위는 아니며 시작 탐색용."}}},timing:{targetSeconds:210},
   steps:pours([0,45,90,135,180],[60,60,60,60,60],210),
   notes:["균형형 변형(60g×5)으로 기존 ID 보존. 2016 대회 시연은 첫 두 푸어가 50g/70g이며 이 기본형과 동일하지 않음. 다음 푸어는 충분히 배수된 상태에서 시작."],
   sources:[unreviewed("https://www.youtube.com/watch?v=lJNPp-onikk","기존 등록 공식 해설"),evidence("https://jp.kurasu.kyoto/en/blogs/kurasu-journal/2016-world-brewers-cup-champion-tetsu-kasuya","2016 대회 발표 전사: 20g/300g/92℃ 및 4:6 원리","partial","대회 발표와 마지막 추출 요약"),evidence("https://www.timer.coffee/recipes/v60/tetsu-kasuya-4-6-method/","균형형 60g×5 2차 자료")]
@@ -51,13 +54,13 @@ const jis484:Recipe={
   notes:["기존 앱 30–60–30g은 원본 확인 전 임시 이관값. 영상 설명 재인용의 15g·484·후가수100g만 확인. 기존 92℃ 앱 시작값은 공식값이 아니므로 표시하지 않음. 드리퍼는 영상 설명상 스테드패스트로 언급되어 V60 분류도 재검토 대상."],
   sources:[unreviewed("https://www.youtube.com/watch?v=Q3CbFCF5CD4","정인성 공식 15g 484 업데이트"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=524872","영상 설명 재인용: 15g, 484, HOT 후가수100g"),evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=712535","사용 도구·영상 링크 재인용")]
 };
-const yongSource=evidence("https://www.youtube.com/watch?v=u7X9Okb3F4s","용챔 공식 라이트로스트 15g NEW HOT (Hario Alpha)","confirmed","검색 결과의 영상 제목·설명");
+const yongSource=alphaDirect;
 const yongSecondary=evidence("https://goutte.me/recipes/15g-new-ver-hario-alpha-zs3vra","영상 기반 2차 자료: 230g 추출, 선택 가수10g, C40 23클릭, Encore 환산18–20","partial","추출 과정 및 그라인더 환산");
 const yongLight:Recipe={
   id:"yong-light",name:"용챔 라이트로스트 15g",barista:"용챔",brewer:"other",style:"hot",tags:["Hario Alpha"],revision,review:"draft",
-  dose:15,dosePolicy:scalable,water:{brew:230,bypass:{min:0,max:10}},temperature:{display:"92℃ (2차 자료 기준)",status:"unreviewed"},
-  grind:{original:"C40 23클릭 (2차 자료 기준)",references:{
-    encore:{value:{min:18,max:20},basis:"conversion",calibration:"기본형 Encore; 출고 영점 가정",sources:[yongSecondary],note:"타 서비스 환산값, 실측·바리스타 직접 권장 아님. 임시 시작 범위."}
+  dose:15,dosePolicy:scalable,water:{brew:230,bypass:10},temperature:{display:"92~93℃",status:"verified"},
+  grind:{original:"EK43 11~11.5 / C40 MK3 25·MK4 23~24클릭 / K-Ultra 6.5~7 (바리스타 직접 제시, 영점 미명시)",references:{
+    encore:{value:{min:14,max:16},basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[alphaDirect,measuredSource,yongSecondary],note:"C40 실측 23·25클릭(24의 양옆)을 Encore 실측과 비교: 최근접 14·16. 기존 권장범위 기반 Goutte 18~20과 불일치하여 체분포 출발점을 우선함. 실제 배수로 조정."}
   }},recommendedRoast:{display:"약배전",source:yongSource},
   timing:{targetSeconds:180,range:{min:150,max:180}},
   steps:[
@@ -65,8 +68,8 @@ const yongLight:Recipe={
     step("p2","1차 푸어링",40,75,["pour"],"굵고 빠르게",70),
     step("p3","2차 푸어링",75,105,["pour"],"굵은 물줄기로 빠르게",80),
     step("p4","3차 푸어링",105,180,["pour"],"가느다란 물줄기로 마무리하고 배수 확인",40),
-    bypassStep(180,{min:0,max:10})
-  ],notes:["Hario Alpha 기준. 2차 자료의 K-Ultra 환산값은 영점 기준 불명이라 등록하지 않음. 선택 가수·온도·분쇄도는 직접 영상 재확인 필요."],
+    bypassStep(180,10)
+  ],notes:["Hario Alpha 기준. 공식 설명란의 K-Ultra 6.5~7은 영점 미명시로 사용자 비접촉 영점 값과 분리. 후가수 10g은 기본량이며 취향에 따라 더하거나 덜어도 됨. 뜸 40초(35초까지 조정 가능). 다른 드리퍼에는 더 굵게 시작할 수 있음. 영상의 커피에는 비교적 고운 분쇄 사용."],
   sources:[yongSource,yongSecondary]
 };
 const devil:Recipe={
@@ -78,24 +81,24 @@ const devil:Recipe={
     step("p2","두 번째 여과",30,75,["pour"],"같은 온도의 물로 붓기",60),
     step("p3","침지",75,105,["close","pour"],"밸브를 닫고 약 70℃ 물로 붓기",160),
     step("drain","배수",105,180,["open","wait"],"밸브를 열어 배수 확인")
-  ],notes:["2023~2024 기존 280g 버전. 2025 뉴 하이브리드 300g 버전과 분리. 원본 영상 링크·정확한 온도 범위 확인 필요."],
-  sources:[evidence("https://outpostcoffee.com/blogs/brew-at-home/tetsu-kasuyas-hario-switch-recipe-for-perfect-coffee","로스터리 설명: 60–60–160g, 1:15 닫기, 1:45 열기")]
+  ],notes:["2023~2024 기존 280g 버전. 2025 뉴 하이브리드 300g 버전과 분리. 원본 영상 링크 확보. 2차 자료에는 93℃→75℃도 있어 정확한 온도 범위 확인 필요."],
+  sources:[unreviewed("https://www.youtube.com/watch?v=gC8K40kZ_6E","테츠 원본 영상 (Goutte 링크 확인)"),evidence("https://outpostcoffee.com/blogs/brew-at-home/tetsu-kasuyas-hario-switch-recipe-for-perfect-coffee","로스터리 설명: 60–60–160g, 1:15 닫기, 1:45 열기"),evidence("https://goutte.me/recipes/bb8ftlgkduokbxzabe54","2차 자료: 93→75℃, C40 20클릭; 기존 온도와 충돌")]
 };
 const hoffmann:Recipe={
   id:"hoffmann-clever-water-first",name:"제임스 호프만 클레버 1:16.7",barista:"제임스 호프만",brewer:"clever",style:"hot",revision,review:"draft",
-  dose:15,dosePolicy:scalable,water:{brew:250},temperature:{display:"끓인 직후 (기존 등록값)",status:"unreviewed"},
-  grind:{original:"중간-고운 분쇄 (2컵 V60에 가까운 정도)",references:{}},timing:{targetSeconds:210},
+  dose:15,dosePolicy:scalable,water:{brew:250},temperature:{display:"끓인 직후",status:"verified"},
+  grind:{original:"중간-고운 분쇄 (2컵 V60에 가까운 정도)",references:{encore:{value:{min:15,max:18},basis:"conversion",calibration:"기본형 Encore 추정 범위; 개체별 보정 차이",sources:[evidence("https://cherrybookcoffee.com/brew/methods/hoffmann-clever","독립 레시피 참고 사이트의 Encore 시작 범위 (실측 아님)"),evidence("https://www.reddit.com/r/Coffee/comments/mu0nlc","15 부근 사용 후기; 맛이 약하다는 사례")],note:"외부 시작 범위일 뿐 공식값이나 성공 실측 아님. 15 사용 후기는 만족한 결과가 아니므로 배수 및 맛 기준으로 조정."}}},timing:{targetSeconds:210,range:{min:195,max:225}},
   steps:[
     step("water","물 먼저",0,10,["pour"],"린싱한 클레버에 물 먼저 붓기",250),
     step("coffee","커피 투입·교반",10,20,["add-coffee","stir"],"원두를 넣고 마른 덩어리가 없도록 젓기"),
     step("steep","침출",20,120,["wait"],"뚜껑 없이 침출"),
     step("crust","크러스트 깨기",120,150,["stir","wait"],"가볍게 젓거나 흔들고 가라앉히기"),
     step("drain","드로다운",150,210,["open","wait"],"서버에 올려 배출 시작")
-  ],notes:["기존 검증 작업의 2:00 크러스트/2:30 배수/약 1분 배수 유지. 2차 자료에 18g/300g 및 2:20 크러스트 등 차이가 있어 원본 재대조 필요."],
-  sources:[unreviewed("https://www.youtube.com/watch?v=RpOdennxP24","호프만 원본 영상"),evidence("https://www.timer.coffee/recipes/clever-dripper/james-hoffmann-ultimate-clever-dripper-recipe/","2차 자료: 15g/250g, 2:30 배수"),evidence("https://unpacking.coffee/recipes/58-james-hoffmanns-ultimate-clever-dripper-technique","2차 자료: 2:00 크러스트, 2:30 배수; 18g/300g 변형")]
+  ],notes:["발화 전사 03:55~05:44로 물 먼저·뚜껑 없이·2:00 크러스트·30초 대기·45~75초 배수를 재확인. 처음 10/20초 경계는 UI 안내용 분할이며 바리스타 공식 고정 시점은 아님."],
+  sources:[unreviewed("https://www.youtube.com/watch?v=RpOdennxP24","호프만 원본 영상"),hoffmannTranscript,evidence("https://www.timer.coffee/recipes/clever-dripper/james-hoffmann-ultimate-clever-dripper-recipe/","2차 자료: 15g/250g, 2:30 배수"),evidence("https://unpacking.coffee/recipes/58-james-hoffmanns-ultimate-clever-dripper-technique","2차 자료: 2:00 크러스트, 2:30 배수; 18g/300g 변형")]
 };
 const auditedFour:Recipe={...fourServing,revision,notes:[...fourServing.notes,"이번 영상 원문 접근 제한으로 기존 50g 고정 조건 및 후가수 범위 유지." ]};
 const auditedClever:Recipe={...clever,revision,notes:[...clever.notes,"이번 원문 접근 제한으로 공식 분쇄도와 추천 배전도 미확인."]};
-const auditedSwitchHot:Recipe={...switchHot,revision,sources:[...switchHot.sources,evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=515423","실제 비교 후기: 92℃, 30–30–110–60g, 밸브 시점 일치")],notes:[...switchHot.notes,"HOT 타임라인 사용 사례 교차 확인."]};
-const auditedSwitchIce:Recipe={...switchIce,revision,sources:[...switchIce.sources,evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=519464","원본 영상 설명 일부 재인용: 분쇄도는 V60 리버스 기준")],notes:[...switchIce.notes,"ICE 제공용 얼음량과 정확한 직접 분쇄도 미확인."]};
+const auditedSwitchHot:Recipe={...switchHot,revision,grind:{...switchHot.grind,references:{encore:{value:{min:16,max:18},basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[measuredSource,...switchHot.sources],note:"기존 C40 26클릭은 직접 실측 행 없음. 인접 25/27의 최근접 Encore 16/18로 범위 산출; 원본 분쇄도 재확인 필요."}}},sources:[...switchHot.sources,evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=515423","실제 비교 후기: 92℃, 30–30–110–60g, 밸브 시점 일치")],notes:[...switchHot.notes,"HOT 타임라인 사용 사례 교차 확인. 같은 후기에서 K-Ultra 70클릭(TH3 필터) 사용, 영점 미명시로 사용자 영점 환산값에는 미등록."]};
+const auditedSwitchIce:Recipe={...switchIce,revision,grind:{...switchIce.grind,references:{encore:{value:16,basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[measuredSource,evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=520612","ICE 원본 레시피 재전사 C40 25클릭")],note:"C40 25 실측 행과 가장 가까운 Encore 실측 행 16; 거리 0.0486. 동일 추출 결과를 보장하지 않음."}}},sources:[...switchIce.sources,evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=519464","원본 영상 설명 일부 재인용: 분쇄도는 V60 리버스 기준")],notes:[...switchIce.notes,"ICE 제공용 얼음량과 K-Ultra 영점 미확인. 재전사에서 C40 25클릭 및 시간·물량 대조 확인."]};
 export const auditCatalog:readonly Recipe[]=[kasuya46,auditedNeo,anstar,ver2,auditedFour,jis484,yongLight,auditedSwitchHot,auditedSwitchIce,devil,hoffmann,auditedClever];
