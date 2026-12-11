@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.27";
+const revision = "audit-2026-12-11.28";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
@@ -23,6 +23,12 @@ const legacyCurve=evidence("https://github.com/ahrong0820/brew/blob/main/data/de
 const legacyCurvePolicy=evidence("https://github.com/ahrong0820/brew/blob/main/docs/grinder-micron-reference.md","기존 참고 곡선 적용 및 영점 기준","partial","K-Ultra와 Encore는 복수 자료 종합 추정, 직접 실측 아님.");
 const personalNeo=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-일본어-전체-스크립트--테츠-neo-10푸어-2026-12-11","사용자 직접 확인 K-Ultra 10.0 만족 추출 기록","confirmed","2026-12-11 사용자 피드백: 10푸어는 10.0에서 만족. 이전 8.5 기록보다 우선; 원두·도징 등 세부 조건 미제공. 바리스타 공식값 아님.");
 const curveRef=(value:NonNullable<Recipe["grind"]["references"]["encore"]>["value"],calibration:string,source:Source,note:string):NonNullable<Recipe["grind"]["references"]["encore"]>=>({value,basis:"conversion",calibration,sources:[source,legacyCurve,legacyCurvePolicy],note});
+const k46Usage=evidence("https://www.reddit.com/r/pourover/comments/1pmh1cy/how_do_you_approach_different_processes/","K-Ultra 4:6 워시드 사용 후기","partial","2025-12-14: 8.0~8.5, 1:15, Switch 사용. 영점 미기재.");
+const k46FilterUsage=evidence("https://www.reddit.com/r/1zpresso/comments/1vk5zaw/k_ultra_and_4_6_method/","K-Ultra 4:6 필터별 사용자 설정","partial","2026-08-10: Hario 9.0~9.5, 빠른 Abaca 약8.5, 다른 사용자 6~7.5. 원본 푸어 시점과 동일하지 않을 수 있으며 영점 미기재.");
+const k484Usage=evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=527740","484 저도징 V60/UFO 비교 추출 후기","partial","2026-02-20 본문 4. 비교: K-Ultra 70클릭, 14.5g, TH3, 94℃, 40/80/40g, 가수80g. 영점 미기재. HOT 변형 사례.");
+const kReverseUsage=evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=515423","용챔 NEO 리버스 HOT 비교 후기","partial","검색 색인 본문: 70클릭, TH3, 92℃, 30/30/110/60g, 원본 타임라인. 전체 페이지 직접 열기 실패; 영점 미확인.");
+const kReverseUsage2=evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=563122","용챔 NEO 리버스 HOT 사용자 사례","partial","검색 색인: 7.5, 93℃, 가수15mL. 전체 페이지 직접 열기 실패, 영점·기타 조건 미확인.");
+const goutte484=evidence("https://goutte.me/recipes/484-15g-yuoloe","구뜨 484 저도징 15g 외부 환산","partial","검색 색인: C40 25클릭, Encore 17~19. 원본 발화의 공식 분쇄도 아님. 페이지 직접 열기 실패, 환산 정의·보정 불명.");
 const alphaDirect=evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=543097","2026-03-14 공식 설명란 재인용 보존본: 원본 pBvfOuIn9b8, 온도·분쇄도·배전도·푸어 시점","confirmed","원문 재인용에서 확인한 항목에 한함. 영상 직접 재생 불가; 종료 시간·후가수는 별도 자료");
 const hoffmannTranscript=evidence("https://lilys.ai/en/notes/670082","호프만 원본 발화 전사: 15g/250g, 끓인 직후, 2:00/2:30/약 1분 배수","confirmed","01:38, 03:55–04:14 물 먼저·즉시 원두·2분 침지; 04:32–05:44 크러스트·30초 대기·배수; 영상 직접 재생은 접근 제한");
 const step = (id:string,label:string,start:number,end:number,actions:Step["actions"],cue:string,waterDelta?:number):Step =>
@@ -50,7 +56,7 @@ const auditedNeo:Recipe={
 const kasuya46:Recipe={
   id:"tetsu-46",name:"테츠 카스야 4:6 기본형",barista:"테츠 카스야",brewer:"v60",style:"hot",revision,review:"confirmed",
   dose:20,dosePolicy:scalable,water:{brew:300},temperature:{display:"약배전 약 93℃ / 중배전 약 88℃ / 강배전 약 83℃",status:"verified"},
-  grind:{original:"중굵은~굵은 분쇄 (공식 가이드)",references:{encore:{value:{min:20,max:24},basis:"usage",calibration:"기본형 Encore 사용 후기; 내부 보정 미확인",sources:[evidence("https://www.reddit.com/r/Coffee/comments/igzw58","4:6 Encore 20 및 24 이상 사용 사례; 60g×5 제안","partial","2020-08-28 댓글")],note:"20 사용자는 50/70 변형, 24 사용자는 약배전 4:6. 균형형에서 검증된 동일 조건 범위는 아니며 시작 탐색용."}}},timing:{targetSeconds:210},
+  grind:{original:"중굵은~굵은 분쇄 (공식 가이드)",references:{encore:{value:{min:20,max:24},basis:"usage",calibration:"기본형 Encore 사용 후기; 내부 보정 미확인",sources:[evidence("https://www.reddit.com/r/Coffee/comments/igzw58","4:6 Encore 20 및 24 이상 사용 사례; 60g×5 제안","partial","2020-08-28 댓글")],note:"20 사용자는 50/70 변형, 24 사용자는 약배전 4:6. 균형형에서 검증된 동일 조건 범위는 아니며 시작 탐색용."}},externalReferences:[{grinder:"k-ultra",calibrationStatus:"unknown",value:{min:8.0,max:9.5},basis:"usage",calibration:"외부 사용자 영점 미상",sources:[k46Usage,k46FilterUsage],note:"워시드 Switch 8.0~8.5 및 Hario 필터 9.0~9.5 사례를 묶은 탐색 구간. 빠른 필터 8.5 또는 6~7.5 사례도 존재. 동일 원본 조건·개인 비접촉 영점 아님."}]},timing:{targetSeconds:210},
   steps:pours([0,45,90,130,160],[60,60,60,60,60],210),
   notes:["공식 일본어 기본형(60g×5, 2:10/2:40) 채택. 영문 2022 가이드는 2:15/2:45로 안내하며 온도는 해당 공식 영문 가이드에서 인용. 2016 대회 시연의 50g/70g과 별개. 물이 거의 빠졌을 때 다음 푸어. 강배전에서는 후반 60%를 2회로 나누는 변형도 공식 안내하나 이 레시피는 5푸어 기본형."],
   sources:[kasuyaOfficialJA,kasuyaOfficialEN,unreviewed("https://www.youtube.com/watch?v=lJNPp-onikk","기존 등록 공식 해설"),evidence("https://jp.kurasu.kyoto/en/blogs/kurasu-journal/2016-world-brewers-cup-champion-tetsu-kasuya","2016 대회 발표 전사: 20g/300g/92℃ 및 4:6 원리","partial","대회 발표와 마지막 추출 요약"),evidence("https://www.timer.coffee/recipes/v60/tetsu-kasuya-4-6-method/","균형형 60g×5 2차 자료")]
@@ -85,7 +91,7 @@ const jis484FullSource=evidence("https://github.com/ahrong0820/brew/blob/rebuild
 const jis484:Recipe={
   id:"jis-484-15g-2026",name:"정인성 484 15g (2026)",barista:"정인성",brewer:"other",tags:["Steadfast"],style:"hot",groupId:"jis-484-15g-2026",revision,review:"confirmed",
   dose:15,dosePolicy:scalable,water:{brew:160,bypass:100},temperature:{display:"96℃",status:"verified"},
-  grind:{original:"공식 분쇄도 미확인",references:{}},recommendedRoast:{display:"약배전~강배전",source:jis484Official},timing:{targetSeconds:170,range:{min:160,max:180},note:"마지막 푸어 후 40초~1분에 드리퍼 분리. 2:50은 앱의 범위 중앙 안내값이며 고정 공식 종료 시각 아님."},
+  grind:{original:"공식 분쇄도 미확인",references:{encore:{value:{min:17,max:19},basis:"conversion",calibration:"외부 구뜨 환산 기준; 기본형 Encore 내부 보정 미확인",sources:[goutte484,measuredSource],note:"낮은 신뢰도: 외부 C40 25클릭 가정 기반 구뜨 17~19. 독립 체분포 비교는 C40 25→Encore16으로 차이 있음. 원본 숫자가 없으므로 공식값·실사용 검증 아님."}},externalReferences:[{grinder:"k-ultra",calibrationStatus:"unknown",value:7.0,basis:"usage",calibration:"외부 사용자 영점 미상",sources:[k484Usage],note:"HOT V60/UFO 비교 시연 14.5g/94℃/가수80g. 공식 15g 조건과 다름. ICE 검증값 아님."}]},recommendedRoast:{display:"약배전~강배전",source:jis484Official},timing:{targetSeconds:170,range:{min:160,max:180},note:"마지막 푸어 후 40초~1분에 드리퍼 분리. 2:50은 앱의 범위 중앙 안내값이며 고정 공식 종료 시각 아님."},
   steps:[
     step("p1","뜸들이기",0,60,["pour","wait"],"뜸들이기 물을 부어 1분 대기. 선택적으로 드리퍼를 가볍게 원형으로 돌려 고르게 적시기",40),
     step("p2","1차 추출",60,120,["pour","wait"],"다음 물량을 붓고 1분 대기",80),
@@ -103,7 +109,7 @@ const yongLight:Recipe={
   dose:15,dosePolicy:scalable,water:{brew:230},temperature:{display:"92~93℃",status:"verified"},
   grind:{original:"Comandante 23클릭(잘 녹지 않는 원두·시연), 농도가 잘 나오는 원두는 26클릭부터 / 이전 설명란 기록: EK43 11~11.5, C40 MK3 25·MK4 23~24클릭, K-Ultra 6.5~7 (영점 미명시·이번 발화 미언급)",references:{
     encore:{value:{min:14,max:16},basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[alphaTranscript,alphaDirect,measuredSource,yongSecondary],note:"기존 C40 23~25클릭 기준 환산 시작값 유지. 26클릭 권장 조건에 대한 신규 환산 아님. 실제 배수로 조정."}
-  }},recommendedRoast:{display:"약배전",source:alphaTranscript},
+  },externalReferences:[{grinder:"k-ultra",calibrationStatus:"unknown",value:{min:6.5,max:7.0},basis:"direct",calibration:"공식 설명란 재인용 자료의 영점 미상",sources:[alphaDirect],note:"바리스타 설명란 재인용에 나온 값이며 개인 비접촉 영점 변환 아님. 원본 영상 직접 재확인 제한."}]},recommendedRoast:{display:"약배전",source:alphaTranscript},
   timing:{targetSeconds:150,note:"알파 세라믹+T90 시연 2:30. 원두에 따라 2분 초반부터 2:50~3분 초반까지 달라질 수 있음. 2:30 강제 종료 아님; 실제 배수 완료 확인."},
   steps:[
     step("bloom","뜸들이기",0,40,["pour","wait"],"충분히 적셔 40초 뜸들이기",40),
@@ -174,7 +180,7 @@ const auditedSwitchHot:Recipe={
   ...switchHot,revision,review:"confirmed",
   water:{brew:230,bypass:10},temperature:{display:"92℃",status:"verified"},
   recommendedRoast:{display:"약배전",source:switchHotOfficial},
-  grind:{original:"EK43 12 / C40 26클릭; K-Ultra 평소 따뜻한 커피 기준 0.5~1 더 곱게 (공식 상대 안내)",references:{encore:{value:{min:16,max:18},basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[switchHotOfficial,measuredSource],note:"C40 26의 인접 실측 25/27클릭에 대한 환산 시작값; 공식 Encore 권장값 아님."}}},
+  grind:{original:"EK43 12 / C40 26클릭; K-Ultra 평소 따뜻한 커피 기준 0.5~1 더 곱게 (공식 상대 안내)",references:{encore:{value:{min:16,max:18},basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[switchHotOfficial,measuredSource],note:"C40 26의 인접 실측 25/27클릭에 대한 환산 시작값; 공식 Encore 권장값 아님."}},externalReferences:[{grinder:"k-ultra",calibrationStatus:"unknown",value:{min:7.0,max:7.5},basis:"usage",calibration:"외부 사용자 영점 미상",sources:[kReverseUsage,kReverseUsage2],note:"HOT 실사용 사례의 설정 범위. 7.0은 92℃/TH3, 7.5는 93℃/가수15mL. 동일 원두나 개인 영점 기준 아님."}]},
   timing:{targetSeconds:230,range:{min:210,max:240},note:"전체 발화 시연은 3:50 드리퍼 분리. 기존 공식 설명란 3:30~4:00 범위 유지. 침지 활용으로 시간이 조금 길어져도 괜찮다는 안내; 강제 종료 아님."},
   steps:[
     step("prewater","물 선투입",0,0,["close","pour"],"밸브 닫고 빈 드리퍼 상태에서 영점을 맞춘 후 물 선투입",30),
@@ -285,6 +291,7 @@ const cleverIce:Recipe={
 };
 const jis484Ice:Recipe={
   ...jis484,id:"jis-484-15g-2026-ice",name:"정인성 484 15g ICE (2026)",style:"iced",
+  grind:{...jis484.grind,externalReferences:undefined},
   water:{brew:160,ice:100},
   steps:[
     {...step("ice","서버 얼음 준비",0,0,["ice"],"추출 전 서버에 원본 기준 얼음 약100g 준비(변경 도징은 앱 표시량 참조). 얼음 위에 추출"),ice:100,trigger:"before-extraction"},
