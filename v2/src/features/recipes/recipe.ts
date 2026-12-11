@@ -3,7 +3,7 @@ export type Amount = number | { min: number; max: number };
 export type Grinder = "k-ultra-no-rub" | "encore" | "e80";
 export type Source = { url: string; label: string; location?: string; checkedOn?: string; status: "confirmed" | "partial" | "unreviewed" };
 export type GrindReference = { value: Amount; basis: "direct" | "usage" | "conversion"; calibration: string; sources: Source[]; note?: string };
-export type Action = "pour" | "wait" | "stir" | "open" | "close" | "tare" | "add-coffee" | "bypass" | "ice" | "finish" | "press" | "decant";
+export type Action = "pour" | "wait" | "stir" | "open" | "close" | "tare" | "add-coffee" | "bypass" | "ice" | "finish";
 export type Step = {
   id: string; label: string; start: number; end: number;
   actions: readonly Action[]; cue: string;
@@ -16,7 +16,7 @@ export type Step = {
 };
 export type Recipe = {
   id: string; name: string; barista: string;
-  brewer: "v60" | "neo" | "clever" | "switch" | "neo-switch" | "french-press" | "other";
+  brewer: "v60" | "neo" | "clever" | "switch" | "neo-switch" | "other";
   style: "hot" | "iced"; groupId?: string; tags?: readonly string[];
   revision: string; review: "draft" | "confirmed";
   dose: number; dosePolicy: { type: "fixed" } | { type: "scalable"; min: number; max: number };
