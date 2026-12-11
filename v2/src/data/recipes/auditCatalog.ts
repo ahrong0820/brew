@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.11";
+const revision = "audit-2026-12-11.12";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
@@ -39,13 +39,20 @@ const kasuya46:Recipe={
   notes:["공식 일본어 기본형(60g×5, 2:10/2:40) 채택. 영문 2022 가이드는 2:15/2:45로 안내하며 온도는 해당 공식 영문 가이드에서 인용. 2016 대회 시연의 50g/70g과 별개. 물이 거의 빠졌을 때 다음 푸어. 강배전에서는 후반 60%를 2회로 나누는 변형도 공식 안내하나 이 레시피는 5푸어 기본형."],
   sources:[kasuyaOfficialJA,kasuyaOfficialEN,unreviewed("https://www.youtube.com/watch?v=lJNPp-onikk","기존 등록 공식 해설"),evidence("https://jp.kurasu.kyoto/en/blogs/kurasu-journal/2016-world-brewers-cup-champion-tetsu-kasuya","2016 대회 발표 전사: 20g/300g/92℃ 및 4:6 원리","partial","대회 발표와 마지막 추출 요약"),evidence("https://www.timer.coffee/recipes/v60/tetsu-kasuya-4-6-method/","균형형 60g×5 2차 자료")]
 };
+const anstarTranscript=evidence("https://lilys.ai/ko/notes/736817","안스타 원본 영상 전체 자동 발화 전사 (원본 연결 uZs78TPm7ws)","confirmed","01:10–01:19 배전도, 03:02 물량·92℃, 03:48–04:48 분쇄도, 06:37–08:29 준비, 08:31–09:44 푸어·배수. 직접 영상 재생은 미확인; 마지막 추가량은 누적 220→300g으로 계산.");
 const anstar:Recipe={
-  id:"anstar-6888",name:"안스타 6888",barista:"안스타",brewer:"v60",style:"hot",groupId:"anstar-6888",revision,review:"draft",
-  dose:20,dosePolicy:scalable,water:{brew:300},temperature:{display:"92℃ (영상 전사 기준)",status:"unreviewed"},
-  grind:{original:"1000~1100μm / EK43 약 14.5 (영상 상세 요약 기준)",references:{e80:{value:{min:33,max:37},basis:"usage",calibration:"후기 작성자의 E80; 버전·영점 불명",sources:[evidence("https://tankbuss.com/%ED%99%80%EC%B8%A0%ED%81%B4%EB%A1%9C%EC%B8%A0-e80-%EB%B6%84%EC%87%84%EB%8F%84-%EC%A4%91%EC%95%BD%EB%B0%B0%EC%A0%84-%EC%A4%91%EB%B0%B0%EC%A0%84/","6888 실제 추출 후기 (2026-02-19)","partial")],note:"중약배전 33, 중배전 35–37 사용 사례. 약 2:20–2:30 배수. 공식 입도 기준과 독립된 단일 기기 후기이며 E80 버전별 편차 주의."}}},timing:{targetSeconds:150,range:{min:130,max:160}},
-  steps:pours([0,30,60,90],[60,80,80,80],150),
-  notes:["기존 93℃ 앱 시작값을 영상 상세 요약의 92℃로 변경. 2024-09-16 영상 2인분 구간: V60 02, 1,000–1,100μm / EK43 14.5, 찬물 린싱, 교반·스월링 없이 배수, 2:10–2:40 목표(2:30 시연), 3:20 초과 지양. 자동 요약은 마지막 푸어를 60g이라고도 적지만 누적 220→300g 및 6888 명칭과 사용자 기록상 80g. 약배전~중배전 권장·강배전 비권장은 영상 요약과 인플피드에 일치하나 원본 발화 직접 확인 전 추천 배전도 필드 미등록. 40g HOT은 600g·2:25 시연 및 20g 대비 온도를 낮추는 별도 조건을 설명하나 자동 요약의 세부 푸어 및 정확 온도가 불명확해 독립 등록 보류."],
-  sources:[evidence("https://www.youtube.com/watch?v=uZs78TPm7ws","안스타 2024-09-16 공식 설명란: 2·4인분 HOT/ICE 소개","confirmed","설명란에 구체적 수치와 배전도 미기재; 상세 파라미터는 영상 확인 필요"),evidence("https://lilys.ai/ko/notes/736817","영상 자동 상세 요약: 92℃, 1000–1100μm, EK43 14.5, 목표 시간 및 배전도","partial","1.1 [16–19], 1.2 [37–55,81–116], 1.3 [149–190]; 숫자 오류 있어 원본 확인 필요"),evidence("https://inflfeed.com/ko/creators/creator-d133e99935e35a1a","2024-09-16 영상 요약: 20g/300g, 92℃, 약배전~중배전 권장","partial","2·4인분 영상 항목"),evidence("https://ohou.se/productions/3433921/used_card?selected_id=1006469535","사용자 추출기록: 60–80–80–80g, 92℃")]
+  id:"anstar-6888",name:"안스타 6888",barista:"안스타",brewer:"v60",style:"hot",groupId:"anstar-6888",revision,review:"confirmed",
+  dose:20,dosePolicy:scalable,water:{brew:300},temperature:{display:"92℃",status:"verified"},
+  recommendedRoast:{display:"약배전~중배전",source:anstarTranscript},
+  grind:{original:"1000~1100μm (언스페셜티 분쇄도 가이드) / EK43 14.5",references:{e80:{value:{min:33,max:37},basis:"usage",calibration:"후기 작성자의 E80; 버전·영점 불명",sources:[evidence("https://tankbuss.com/%ED%99%80%EC%B8%A0%ED%81%B4%EB%A1%9C%EC%B8%A0-e80-%EB%B6%84%EC%87%84%EB%8F%84-%EC%A4%91%EC%95%BD%EB%B0%B0%EC%A0%84-%EC%A4%91%EB%B0%B0%EC%A0%84/","6888 실제 추출 후기 (2026-02-19)","partial")],note:"중약배전 33, 중배전 35–37 사용 사례. 약 2:20–2:30 배수. 공식 입도 기준과 독립된 단일 기기 후기이며 E80 버전별 편차 주의."}}},timing:{targetSeconds:150,range:{min:130,max:160},note:"2:10~2:40 목표, 시연 2:30 완전 배수. 넓게 2~3분, 3:20 초과 지양. 실제 배수 상태 확인."},
+  steps:[
+    step("p1","뜸들이기",0,30,["pour","wait"],"중앙부터 원을 그리며 붓고 대기. 첫 푸어 후 케틀을 재가열하지 않고 자연 냉각",60),
+    step("p2","2차 푸어",30,60,["pour","wait"],"물이 충분히 빠진 뒤 붓기. 약 10cm 높이에서 물을 얹듯 주입",80),
+    step("p3","3차 푸어",60,90,["pour","wait"],"물이 충분히 빠진 뒤 다음 누적 목표량까지 붓기",80),
+    step("p4","4차 푸어",90,150,["pour","wait"],"최종 누적 목표량까지 붓고 실제 완전 배수 확인",80)
+  ],
+  notes:["전체 자동 발화 전사와 연결 영상 ID를 대조해 20g/300g, 92℃, 1000~1100μm(언스페셜티 분쇄도 가이드), EK43 14.5, 6/8/8/8, 0/30/60/90초 및 2:10~2:40 배수 목표 확인. 마지막 푸어 80g은 발화의 누적 220→300g 및 6888 명칭으로 확정. 2:30 완전 배수 시연, 넓게 2~3분, 3:20 초과 지양. 평균 입도 실측의 소수점 숫자는 자동 전사 오류가 있어 사용하지 않음.","01:10~01:19 약배전·중약배전·중배전 권장, 다크 로스팅 비권장. V60 02 및 Hario 02 필터. 찬물 린싱 선호, 예열 필요시 이후 뜨거운 물 린싱 가능. 원두층을 평평하게 한 후 추출 중 스월링·교반 없음. 물이 충분히 빠진 뒤 다음 푸어, 케틀 자연 냉각. 고밀도 워시드 등은 배수가 느려질 수 있음.","40g HOT은 원본에서 2배 물량과 낮은 온도, 동일 분쇄도 사용을 설명. 120/160/160/160g 및 0/30/60/90초는 2배 안내와 누적량에서 도출. 정확한 HOT 시작 온도는 전사 누락으로 미확인(ICE의 86℃와 혼동 금지). 40g ICE는 86℃, 400g, 80/100/120/100g, 같은 간격, 2:25 시연, 추출 후 얼음컵에 따름. 얼음량 미명시. 별도 레시피 등록 보류. 40g은 약배전 대용량의 상한으로 제안한 원본 발화가 있으나 앱의 현재 도징 정책은 변경하지 않음.","핵심 20g HOT 조건 확인 완료(전체 자동 전사 기반이며 원본 화면 직접 재생은 미확인). E80 값은 기존 사용자 후기 기반으로 공식 분쇄도와 구분."],
+  sources:[anstarTranscript,evidence("https://www.youtube.com/watch?v=uZs78TPm7ws","안스타 2024-09-16 공식 설명란: 2·4인분 HOT/ICE 소개","confirmed","설명란에 구체적 수치와 배전도 미기재; 상세 파라미터는 영상 확인 필요"),evidence("https://lilys.ai/ko/notes/736817","영상 자동 상세 요약: 92℃, 1000–1100μm, EK43 14.5, 목표 시간 및 배전도","partial","1.1 [16–19], 1.2 [37–55,81–116], 1.3 [149–190]; 숫자 오류 있어 원본 확인 필요"),evidence("https://inflfeed.com/ko/creators/creator-d133e99935e35a1a","2024-09-16 영상 요약: 20g/300g, 92℃, 약배전~중배전 권장","partial","2·4인분 영상 항목"),evidence("https://ohou.se/productions/3433921/used_card?selected_id=1006469535","사용자 추출기록: 60–80–80–80g, 92℃")]
 };
 const ver2Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--국룰-ver-20-2026-12-11","사용자 제공 국룰 Ver 2.0 스크립트 캡처 7장 검토 기록","confirmed","1:06–2:53 HOT 물량·시간·후가수, 2:53–3:52 ICE, 4:09–4:58 배전도 적용 범위·도구; 영상 ID 미표시");
 const ver2:Recipe={
