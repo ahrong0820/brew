@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.20";
+const revision = "audit-2026-12-11.21";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
@@ -130,7 +130,7 @@ const hoffmann:Recipe={
   ],notes:["발화 전사 03:55~05:44로 물 먼저·뚜껑 없이·2:00 크러스트·30초 대기·45~75초 배수를 재확인. 이전 앱의 10/20초 경계 제거. 원두를 물에 섞은 직후부터 2분 침지하도록 0:00~2:00 단일 구간으로 표현. 0:00은 앱이 정한 침지 시계 기준이며 영상에 정밀한 타이머 시작 순간이 명시된 것은 아님. 추출 UI는 준비 완료 후 타이머 시작을 안내해야 함. 3:30은 목표값이며 실제 배수 시간에 따라 완료. 추천 배전도는 원문 명시 없음."],
   sources:[unreviewed("https://www.youtube.com/watch?v=RpOdennxP24","호프만 원본 영상"),hoffmannTranscript,evidence("https://www.timer.coffee/recipes/clever-dripper/james-hoffmann-ultimate-clever-dripper-recipe/","2차 자료: 15g/250g, 2:30 배수"),evidence("https://unpacking.coffee/recipes/58-james-hoffmanns-ultimate-clever-dripper-technique","2차 자료: 2:00 크러스트, 2:30 배수; 18g/300g 변형")]
 };
-const jisLargeTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#jung-large-serving-transcript","사용자 제공 정인성 V60 4인분 및 프렌치프레스 5인분 합본 자동 전사 검토 기록","confirmed","V60 1:07–4:18 기구·용량·50g/550g·90℃ 이상·200/200/150g·분쇄도·HOT/ICE; 프렌치프레스 8:31–12:28 1L 기구·80g/800g·약90℃·교반·플런저·서버 이동·HOT/ICE. 합본 텍스트에 영상 ID 미표시.");
+const jisLargeTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#jung-large-serving-transcript","사용자 제공 정인성 V60 4인분 합본 자동 전사 검토 기록","confirmed","V60 1:07–4:18 기구·용량·50g/550g·90℃ 이상·200/200/150g·분쇄도·HOT/ICE. 합본 후반부는 사용자 요청에 따라 등록 제외. 합본 텍스트에 영상 ID 미표시.");
 const auditedFour:Recipe={
   ...fourServing,revision,review:"confirmed",groupId:"jis-v60-4-serving",temperature:{display:"90℃ 이상",status:"verified"},
   grind:{original:"약 1009.95μm · 언스페셜티 가이드 기준(기존 공식 설명란); 일반 V60보다 약간 굵게(발화)",references:fourServing.grind.references},
@@ -251,26 +251,4 @@ const jisFourIce:Recipe={
   ],
   notes:["사용자 제공 합본 3:41~3:56의 ICE 안내. 동일 50g/550g, 90℃ 이상, 200/200/150g, 1분 간격. 얼음 약300g을 미리 서버에 넣고 그 위에 추출. 후가수 없음. 얼음 포함 명목 투입수850g은 실제 음료 수율이 아님.","V60 02 폴리프로필렌 드리퍼, 1L 서버, 50g 고정. 60g 이상 넘침 가능. 흰 필터 린싱 생략, 갈색 필터 충분히 린싱. 일반 V60보다 약간 굵게; 1009.95μm는 기존 설명란 근거. 특정 추천 배전도 없음. 합본 영상 ID·화면 직접 확인하지 않음."]
 };
-function jisFrenchPress(iced:boolean):Recipe{
-  const target=330;
-  return {
-    id:iced?"jis-french-press-5-serving-ice":"jis-french-press-5-serving-hot",
-    name:"정인성 프렌치프레스 5인분 "+(iced?"ICE":"HOT"),barista:"정인성",brewer:"french-press",style:iced?"iced":"hot",groupId:"jis-french-press-5-serving",tags:["1L 프렌치프레스","5인분"],
-    revision:"candidate-2026-12-11.1",review:"confirmed",dose:80,dosePolicy:{type:"fixed"},
-    water:iced?{brew:800,ice:null}:{brew:800,bypass:400},
-    temperature:{display:"약 90℃",status:"verified"},
-    grind:{original:"공식 분쇄도 미확인(제공 전사에 수치·상대 기준 없음)",references:{}},
-    timing:{targetSeconds:target,note:"4:30 플런저 누르기 시작, 약 1분간 천천히 눌러 끝까지 도달하면 완료. 5:30은 계산한 목표 시각; 실제 플런저 완료 기준."},
-    steps:[
-      {...step("grounds","원두 준비",0,0,["add-coffee"],"깨끗한 1L 프렌치프레스에 분쇄 원두 넣기"),trigger:"before-extraction"},
-      step("pour","물 주입 · 전체 교반",0,150,["pour","stir","wait"],"약 90℃ 물을 붓자마자 깊은 곳까지 긴 스푼으로 골고루 저어 적신 후 침지",800),
-      step("crust","표면 교반",150,270,["stir","wait"],"위에 떠 있는 커피가루만 밀어내거나 가볍게 저음. 스푼을 바닥까지 넣지 않고 4:30까지 대기"),
-      step("press","플런저 누르기",270,target,["press"],"거름망을 장착하고 약 1분 동안 아주 천천히 끝까지 누르기. 빨리 누르면 가루가 올라올 수 있음"),
-      {...step("decant","서버에 옮기기",target,target,["decant"],"실제 플런저 완료 후 1L 내열 서버에 천천히 따라내기. 끝까지 뒤집지 말고 가루가 들어가지 않도록 주의"),trigger:"after-extraction"},
-      iced?{...step("ice","얼음 추가",target,target,["ice"],"옮긴 추출액에 얼음을 충분히 추가. 원본 얼음 질량 미지정"),ice:null,trigger:"after-extraction"}:{...bypassStep(target,400),label:"HOT 희석",cue:"서버에 옮긴 추출액에 약 80℃ 물 약 400g 추가"}
-    ],
-    sources:[jisLargeTranscript],
-    notes:["사용자 제공 합본 8:31~12:28: 1L 프렌치프레스, 80g/800g, 약90℃, 긴 스푼과 1L 내열 서버. 원본 다인분 용량 보존을 위해 앱은 80g 고정(제작자가 다른 용량을 금지했다는 뜻은 아님).","물 주입 직후 전체 교반, 2:30 표면만 교반, 4:30 거름망 장착 및 약 1분간 천천히 누름. 5:30은 발화의 두 시간을 더한 목표이지 초 단위 강제 종료가 아님. 추출 후 천천히 별도 서버에 옮겨 가루 유입 방지.","추출액 약 600~650g은 예상 음료 수율. HOT 약80℃ 물 400g 희석 시 음료 약1000~1050g, 총 물 투입수1200g과 다름. ICE는 서버의 추출액에 얼음을 충분히 추가(질량 미지정). 약 5인분, 적게 나누면 6인분 가능.","산미 있는 커피와 없는 커피 모두 가능하나 추천 배전도 명시 없음. 분쇄도 미제시, 영상 ID·공개일·설명란·영상 화면 직접 확인 없음. 추출 핵심 조건 확인 완료; 다인분 목록에 별도 등록."]
-  };
-}
-export const multiServingCandidates:readonly Recipe[]=[reverseTwoServing(false),reverseTwoServing(true),jisFourIce,jisFrenchPress(false),jisFrenchPress(true)];
+export const multiServingCandidates:readonly Recipe[]=[reverseTwoServing(false),reverseTwoServing(true),jisFourIce];
