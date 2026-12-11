@@ -7,7 +7,7 @@ const evidence = (url: string,label: string, status: Source["status"]="partial",
   ({url,label,status,checkedOn,...(location?{location}:{})});
 const unreviewed = (url:string,label:string): Source => ({url,label,status:"unreviewed"});
 const scalable = {type:"scalable",min:8,max:40} as const;
-const revision = "audit-2026-12-11.17";
+const revision = "audit-2026-12-11.18";
 const switchHotOfficial=evidence("https://www.youtube.com/watch?v=mEVvv-QWr0A","용챔 2026-02-19 공식 HOT 설명란","confirmed","15g/230g, 92℃, EK43 12/C40 26, 약배전 기준, 3:30–4:00, 기본 희석 10g; 0:00 선투입30g·영점, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울140g, 2:30 닫기·저울200g, 2:40 오픈");
 const switchIceOfficial=evidence("https://www.youtube.com/watch?v=wGPYZ52lCg4","용챔 2026-04-12 공식 ICE 설명란","confirmed","15g/150g, 92℃, EK43 11.5/C40 25, 약배전 기준, 3:15–3:30; 0:00 선투입30g, 0:30 원두, 1:00 저울30g, 1:30 오픈, 1:40 저울90g, 2:15 닫기·저울120g, 2:30 오픈; 얼음량 없음");
 const jis484Transcript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-자막--484-15g-2026-12-11","사용자 제공 유튜브 스크립트 캡처 2장 검토 기록","confirmed","영상 ID 미표시. 0:19–0:52에서 15g·96℃·40/80/40g·각 1분 간격·마지막 40–60초 후 분리·HOT 100g·ICE 약 100g, 0:52–1:22 선택 스월링·덮기 확인");
@@ -156,11 +156,14 @@ const auditedSwitchHot:Recipe={
   sources:[switchHotOfficial,...switchHot.sources,evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=515423","실제 비교 후기: 92℃, 30–30–110–60g, 밸브 시점 일치")],
   notes:["2026-02-19 동일 제작자의 공식 HOT 설명란에서 물량·온도·분쇄도·배전도·타임라인·기본 후가수 확인. 기존 8JD 영상의 재생 자체는 미확인. 공식 표기 1:15.2와 실제 230/15≈15.33은 차이가 있어 물량을 기준으로 계산.","선투입 30g은 실투입량에 포함. 원본 설명은 첫 선투입 단계에 영점 조작을 표기하고 0:30 원두 투입을 안내한다. 앱은 원두 질량을 저울 목표에서 제외하도록 원두 투입 후 영점 재설정을 안내한다(계산상 보충 조작; 원본 화면 재확인 필요).","평소 따뜻한 커피 기준 K-Ultra 0.5~1 더 곱게라는 원문 상대 가이드만 보존. 비접촉 영점 절대값으로 변환하지 않음. 농도가 지나치게 진하면 소폭 굵게 조정 가능.","기본 후가수 10g은 취향에 따라 증감 가능하며 상한 10g이 아님."]
 };
+const switchIceTranscript=evidence("https://github.com/ahrong0820/brew/blob/rebuild/v2/v2/RECIPE_VERIFICATION.md#사용자-제공-숏폼-스크립트--용챔-neo-스위치-ice-2026-12-11","사용자 제공 ICE 숏폼 전체 자동 전사 검토 기록","confirmed","0:00–0:58; 01 필터 선택 이유, 15g·92℃·30/30/60/30g·물 먼저·30초 후 원두·1:00 푸어·1:30 오픈(문맥 및 기존 설명란 대조)·1:40 푸어·2:15 닫기·2:30 오픈·3:15 시연 종료. 얼음량·투입 시점·영점 조작·분쇄도 미언급. 영상 ID 및 화면 미확인.");
 const auditedSwitchIce:Recipe={
   ...switchIce,revision,temperature:{display:"92℃",status:"verified"},
+  timing:{...switchIce.timing,note:"숏폼 시연은 약 3:15 종료. 기존 공식 설명란의 3:15~3:30 범위 유지; 얼음량·투입 시점 미확인."},
+  steps:switchIce.steps.map(s=>s.id==="ice"?{...s,cue:"얼음 별도 준비(공식 얼음량 및 실제 투입 시점 미확인)"}:s.id==="tare"?{...s,label:"원두 투입 · 영점(앱 안내)",cue:"물 선투입 30초 후 원두 투입. 이후 저울 목표값 일치를 위해 영점 재설정(앱의 보충 안내, 원본 조작 미확인)"}:s),
   recommendedRoast:{display:"약배전",source:switchIceOfficial},
   grind:{original:"EK43 11.5 / C40 25클릭; K-Ultra 평소 따뜻한 커피 기준 0.5~1 더 곱게 (공식 상대 안내)",references:{encore:{value:16,basis:"conversion",calibration:"공개 체분포 측정 Encore 개체; 내부 보정 미확인",sources:[switchIceOfficial,measuredSource],note:"C40 25 실측 행과 가장 가까운 Encore 실측 행 16; 거리 0.0486. 동일 추출 결과를 보장하지 않음."}}},
-  sources:[switchIceOfficial,...switchIce.sources,evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=520612","15g ICE 재전사 및 19g 변형 구별","partial","게시물 전반부 원본 재전사")],
-  notes:["2026-04-12 동일 제작자의 공식 ICE 설명란에서 추출수·온도·분쇄도·배전도·밸브 시점·추출 시간 확인. 기존 h_Y 영상의 재생 자체는 미확인.","선투입 30g을 실제 추출수에 포함. 원두 투입 후 영점 재설정은 물량/저울 목표값 일치를 위한 앱 안내이며 원본 설명의 명시 단계가 아님.","공식 설명에 얼음량 및 얼음 투입 시점 미기재. 19g 변형의 얼음 180–200g을 원본에 적용하지 않으며 draft 유지. 추출수 150g과 전체 투입량 미확인을 구분.","K-Ultra 상대 안내는 원문 그대로 보존; 사용자 영점 기준 절대값 미등록."]
+  sources:[switchIceTranscript,switchIceOfficial,...switchIce.sources,evidence("https://gall.dcinside.com/mgallery/board/view/?id=coffee&no=520612","15g ICE 재전사 및 19g 변형 구별","partial","게시물 전반부 원본 재전사")],
+  notes:["2026-04-12 동일 제작자의 공식 ICE 설명란에서 추출수·온도·분쇄도·배전도·밸브 시점·추출 시간 확인. 기존 h_Y 영상의 재생 자체는 미확인.","선투입 30g을 실제 추출수에 포함. 원두 투입 후 영점 재설정은 물량/저울 목표값 일치를 위한 앱 안내이며 원본 설명의 명시 단계가 아님.","공식 설명에 얼음량 및 얼음 투입 시점 미기재. 19g 변형의 얼음 180–200g을 원본에 적용하지 않으며 draft 유지. 추출수 150g과 전체 투입량 미확인을 구분.","K-Ultra 상대 안내는 원문 그대로 보존; 사용자 영점 기준 절대값 미등록.","제공된 0:00–0:58 숏폼 전체 전사에서 01 사이즈 필터가 02보다 배수를 빠르게 유도한다는 제작자 설명과 15g·92℃·물 먼저·30/30/60/30g(총150g)·밸브 조작 시점 및 3:15 시연 종료 확인. 0:28~0:35 발화의 30초는 앞의 1:00 및 뒤의 1:40과 기존 공식 설명란을 대조하여 1:30으로 해석. 자동 전사에서 1:30 숫자가 온전히 명시된 것은 아님. 숏폼에 얼음량·투입 시점·영점 재설정·수치형 분쇄도·배전도 설명은 없어 해당 조건은 기존 근거와 구별. 영상 ID 자체 및 화면 직접 확인은 하지 못함. 추출 단계는 확인되었으나 얼음 미확인으로 전체 review는 draft 유지."]
 };
 export const auditCatalog:readonly Recipe[]=[kasuya46,auditedNeo,anstar,ver2,auditedFour,jis484,yongLight,auditedSwitchHot,auditedSwitchIce,devil,hoffmann,auditedClever];
