@@ -6,7 +6,7 @@ const ids=["tetsu-46","tetsu-neo-2026","anstar-6888","jis-ver2-hot","jis-v60-4-s
 const get=id=>auditCatalog.find(r=>r.id===id);
 test("all twelve stable legacy IDs and original order are preserved",()=>{
   assert.deepEqual(auditCatalog.map(r=>r.id),ids);
-  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,r.id==="tetsu-46"?"confirmed":"draft");assert.ok(r.sources.length);}
+  for(const r of auditCatalog){validateRecipe(r);assert.equal(r.review,["tetsu-46","jis-v60-4-serving-hot"].includes(r.id)?"confirmed":"draft");assert.ok(r.sources.length);}
 });
 test("every allowed integer dose reconciles exact cumulative water and pour amounts",()=>{
   for(const r of auditCatalog) {
@@ -26,6 +26,14 @@ test("audit changes stay explicitly provisional, including 484 unknown temp and 
   assert.equal(a.temperature.status,"unreviewed");assert.match(a.temperature.display,/92/);
   const j=get("jis-484-15g-2026");
   assert.equal(j.temperature.status,"unknown");
+  assert.equal(j.review,"draft");
+  assert.equal(j.brewer,"other");
+  assert.deepEqual(j.steps.slice(0,-1).map(s=>s.waterDelta),[40,80,40]);
+  assert.deepEqual(j.steps.slice(0,-1).map(s=>s.start),[0,60,120]);
+  assert.equal(j.water.brew,160);
+  assert.equal(createBrewPlan(j).totalInput,260);
+  assert.equal(j.recommendedRoast.display,"약배전~강배전");
+  assert.equal(j.recommendedRoast.source.status,"confirmed");
   assert.equal(j.steps.at(-1).trigger,"after-extraction");
   assert.equal(j.steps.at(-1).bypass,100);
 });
@@ -44,7 +52,7 @@ test("4:6 balanced variant distinct from competition and Devil temperature split
   assert.match(d.temperature.display,/70/);
 });
 test("only explicit roast evidence and labeled conversion are populated",()=>{
-  assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["tetsu-neo-2026","yong-light"]);
+  assert.deepEqual(auditCatalog.filter(r=>r.recommendedRoast).map(r=>r.id),["tetsu-neo-2026","jis-484-15g-2026","yong-light"]);
   const ref=get("yong-light").grind.references.encore;
   assert.equal(ref.basis,"conversion");assert.ok(ref.sources.some(s=>s.status==="partial"));assert.ok(ref.sources.some(s=>s.status==="confirmed"));
   assert.deepEqual(ref.value,{min:14,max:16});
@@ -71,4 +79,23 @@ test("Hoffmann remains 15/250, 2:00 crust and 2:30 drain; range bypass and ice r
   assert.equal(h.steps.find(s=>s.id==="drain").start,150);
   assert.deepEqual(createBrewPlan(get("jis-ver2-hot")).totalInput,{min:280,max:300});
   assert.equal(createBrewPlan(get("yong-neo-reverse-switch-ice")).totalInput,null);
+});
+
+test("Jung official four-serving and Clever descriptions preserve verified parameters",()=>{
+  const f=get("jis-v60-4-serving-hot");
+  assert.equal(f.review,"confirmed");
+  assert.equal(f.temperature.status,"verified");
+  assert.equal(f.dosePolicy.type,"fixed");
+  assert.equal(f.water.brew,550);
+  assert.deepEqual(f.water.bypass,{min:250,max:350});
+  assert.deepEqual(f.steps.slice(0,-1).map(s=>s.waterDelta),[200,200,150]);
+  assert.deepEqual(f.steps.slice(0,-1).map(s=>s.start),[0,60,120]);
+  const cl=get("jis-clever-1-11");
+  assert.equal(cl.review,"draft");
+  assert.equal(cl.temperature.status,"unreviewed");
+  assert.equal(cl.dose,20);
+  assert.equal(cl.water.brew,220);
+  assert.deepEqual(cl.water.bypass,{min:80,max:100});
+  assert.ok(cl.sources.some(s=>s.status==="confirmed"&&s.url.endsWith("JWHanqQ5MsQ")));
+  assert.match(cl.notes.join(" "),/1–4인분/);
 });
