@@ -307,7 +307,7 @@ test("Jung revision boundaries keep legacy and second-hand parameters out of off
 
 test("Yong 180-degree two-serving candidates preserve separate original doses and legacy catalog",()=>{
   assert.equal(auditCatalog.length,12);
-  assert.equal(multiServingCandidates.length,5);
+  assert.equal(multiServingCandidates.length,3);
   const yong=multiServingCandidates.filter(r=>r.groupId==="yong-reverse-2-serving");
   const [h,i]=yong;
   assert.deepEqual(yong.map(r=>r.id),["yong-reverse-2-serving-hot","yong-reverse-2-serving-ice"]);
@@ -350,9 +350,8 @@ test("Yong 180-degree two-serving candidates preserve separate original doses an
   assert.match(i.notes.join(" "),/238g/);
 });
 
-test("Jung large-serving transcript keeps V60 ICE and French press variants distinct",()=>{
+test("Jung V60 four-serving HOT and ICE stay distinct; excluded recipes do not enter catalog",()=>{
   const hot=get("jis-v60-4-serving-hot"), ice=multiServingCandidates.find(r=>r.id==="jis-v60-4-serving-ice");
-  const h=multiServingCandidates.find(r=>r.id==="jis-french-press-5-serving-hot"), i=multiServingCandidates.find(r=>r.id==="jis-french-press-5-serving-ice");
   assert.equal(hot.groupId,ice.groupId);
   assert.match(hot.grind.original,/일반 V60보다 약간 굵게/);
   assert.equal(hot.water.brew,550);
@@ -363,36 +362,15 @@ test("Jung large-serving transcript keeps V60 ICE and French press variants dist
   assert.equal(createBrewPlan(ice).totalInput,850);
   assert.deepEqual(ice.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[200,200,150]);
   assert.deepEqual(ice.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,60,120]);
-  for(const r of [ice,h,i]){
-    validateRecipe(r);
-    assert.equal(r.review,"confirmed");
-    assert.equal(r.dosePolicy.type,"fixed");
-    assert.equal(r.recommendedRoast,undefined);
-    assert.throws(()=>createBrewPlan(r,r.dose+1),/Dose outside/);
-    assert.ok(r.sources.some(s=>s.status==="confirmed"&&s.label.includes("합본 자동 전사")));
-  }
-  for(const r of [h,i]){
-    assert.equal(r.brewer,"french-press");
-    assert.equal(r.dose,80);
-    assert.equal(r.water.brew,800);
-    assert.equal(r.temperature.display,"약 90℃");
-    assert.equal(r.timing.targetSeconds,330);
-    assert.equal(r.steps.find(s=>s.id==="crust").start,150);
-    assert.deepEqual(r.steps.find(s=>s.id==="press").actions,["press"]);
-    assert.equal(r.steps.find(s=>s.id==="press").start,270);
-    assert.equal(r.steps.find(s=>s.id==="press").end,330);
-    assert.equal(r.steps.at(-2).id,"decant");
-    assert.equal(r.steps.at(-2).trigger,"after-extraction");
-    assert.equal(r.steps.at(-1).trigger,"after-extraction");
-    assert.match(r.grind.original,/미확인/);
-    assert.equal(createBrewPlan(r).steps.reduce((sum,s)=>sum+(s.waterDelta??0),0),800);
-  }
-  assert.equal(h.water.bypass,400);
-  assert.match(h.steps.at(-1).cue,/80℃/);
-  assert.equal(createBrewPlan(h).totalInput,1200);
-  assert.equal(i.water.ice,null);
-  assert.equal(createBrewPlan(i).totalInput,null);
+  validateRecipe(ice);
+  assert.equal(ice.review,"confirmed");
+  assert.equal(ice.dosePolicy.type,"fixed");
+  assert.equal(ice.recommendedRoast,undefined);
+  assert.throws(()=>createBrewPlan(ice,ice.dose+1),/Dose outside/);
+  assert.ok(ice.sources.some(s=>s.status==="confirmed"&&s.label.includes("합본 자동 전사")));
   const combined=[...auditCatalog,...multiServingCandidates];
-  assert.equal(new Set(combined.map(r=>r.id)).size,17);
-  assert.equal(combined.filter(r=>r.review==="confirmed").length,15);
+  assert.equal(combined.length,15);
+  assert.equal(new Set(combined.map(r=>r.id)).size,15);
+  assert.equal(combined.filter(r=>r.review==="confirmed").length,13);
+  assert.ok(combined.every(r=>r.brewer!=="french-press"&&!r.id.includes("french-press")));
 });
