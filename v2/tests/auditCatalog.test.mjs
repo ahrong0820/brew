@@ -110,8 +110,8 @@ test("Jung official four-serving and Clever descriptions preserve verified param
   assert.deepEqual(f.steps.slice(0,-1).map(s=>s.start),[0,60,120]);
   const cl=get("jis-clever-1-11");
   assert.equal(cl.review,"draft");
-  assert.equal(cl.temperature.status,"unknown");
-  assert.equal(cl.temperature.display,"공식 온도 미확인");
+  assert.equal(cl.temperature.status,"app-default");
+  assert.equal(cl.temperature.display,"96℃ (구버전 1:12 참고값)");
   assert.equal(cl.recommendedRoast,undefined);
   assert.deepEqual(cl.steps.filter(s=>s.waterDelta).map(s=>s.waterDelta),[40,180]);
   assert.deepEqual(cl.steps.filter(s=>s.waterDelta).map(s=>s.start),[0,30]);
@@ -409,14 +409,16 @@ test("Jung Ver2 description confirms HOT and separate ICE with unbounded ice min
   }
 });
 
-test("Jung Clever supplied final description preserves unknown temperature and separate ICE plan",()=>{
+test("Jung Clever separate ICE and HOT use explicitly labeled legacy temperature reference",()=>{
   const h=get("jis-clever-1-11"), i=additionalRecipes.find(r=>r.id==="jis-clever-1-11-ice");
   for(const r of [h,i]){
     validateRecipe(r);
     assert.equal(r.review,"draft");
     assert.equal(r.groupId,"jis-clever-1-11");
-    assert.equal(r.temperature.status,"unknown");
-    assert.equal(r.temperature.display,"공식 온도 미확인");
+    assert.equal(r.temperature.status,"app-default");
+    assert.equal(r.temperature.display,"96℃ (구버전 1:12 참고값)");
+    assert.ok(r.sources.some(s=>s.status==="confirmed"&&s.label.includes("구버전 클레버 1:12")));
+    assert.deepEqual(r.grind.references,{});
     assert.equal(r.recommendedRoast,undefined);
     assert.match(r.grind.original,/공식 수치 미확인/);
     assert.ok(r.sources.some(s=>s.status==="confirmed"&&s.label.includes("설명란 및 전체 자동 전사")));
