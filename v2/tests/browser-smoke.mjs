@@ -98,6 +98,17 @@ try{
  assert.equal(await page.locator("[data-recipe-id]").count(),1);
  await page.locator('[data-recipe-id="tetsu-neo-2026"]').click();
  await page.getByRole("heading",{name:"분쇄도",exact:true}).waitFor();
+ await page.getByRole("heading",{name:"전체 타임라인",exact:true}).waitFor();
+ assert.equal(await page.locator(".timer + .brew-timeline").count(),1);
+ assert.equal(await page.locator(".brew-timeline .timeline li").count(),10);
+ assert.equal(await page.locator(".brew-timeline .timeline li.current").count(),1);
+ for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
+  await page.setViewportSize(viewport);
+  const timerBox=await page.locator(".timer").boundingBox(),timelineBox=await page.locator(".brew-timeline").boundingBox();
+  assert.ok(timelineBox.y>=timerBox.y+timerBox.height-1,"Timeline must follow timer vertically");
+  assert.ok(Math.abs(timelineBox.x-timerBox.x)<1&&Math.abs(timelineBox.width-timerBox.width)<1,"Timeline shares timer column");
+ }
+ await page.setViewportSize({width:390,height:844});
  assert.equal(await page.locator(".grind-main strong").innerText(),"10.0");
  assert.match(await page.locator(".setup").innerText(),/총 사용 물량 300g/);
  assert.doesNotMatch(await page.locator(".setup").innerText(),/명목|음료 수율|도징/);
