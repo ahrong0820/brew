@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import type { Amount, BrewPlan, Grinder, GrindReference, Recipe, ScaledStep } from "./features/recipes/recipe.ts";
 import { createBrewPlan } from "./features/recipes/recipe.ts";
-import { inputSummary, brewInstruction } from "./features/recipes/displayText.ts";
+import { inputSummary, brewInstruction, temperatureLines } from "./features/recipes/displayText.ts";
 import { filterRecipes, recipes, variants } from "./data/recipes/catalog.ts";
 import type { RecipeFilter } from "./data/recipes/catalog.ts";
 import { finishExtraction, formatTime, initialClock, nextPost, partition, pause, seconds, start, stepTime, timerView } from "./features/timer/clock.ts";
@@ -133,7 +133,7 @@ function Brew({recipe,preferences,setPreferences,snapshot,onBack,onVariant,libra
       <div className="brew-main">
         <section className="panel setup"><div className="section-heading"><h2>추출 준비</h2><span className="muted">기본 원두량 {recipe.dose}g</span></div>
           <div className="dose-row"><div><span className="eyebrow">원두량</span><strong>{dose}g</strong></div>{recipe.dosePolicy.type==="scalable"?<div className="dose-buttons"><button aria-label="원두 1g 감소" disabled={locked||dose<=recipe.dosePolicy.min} onClick={()=>{setDose(d=>d-1);setChecked([]);}}>−</button><button aria-label="원두 1g 증가" disabled={locked||dose>=recipe.dosePolicy.max} onClick={()=>{setDose(d=>d+1);setChecked([]);}}>+</button><button className="small-button" disabled={locked||dose===recipe.dose} onClick={()=>{setDose(recipe.dose);setChecked([]);}}>기본값</button></div>:<span className="muted">다인분 레시피 · 원두량 고정</span>}</div>
-          <div className="metrics"><div><small>추출수</small><b>{plan.water.brew}g</b></div><div><small>추출 비율</small><b>1:{(plan.water.brew/plan.dose).toFixed(2)}</b></div><div><small>물 온도</small><b>{plan.temperature.display}</b></div>{plan.water.bypass!==undefined&&<div><small>후가수{optionalBypass.has(recipe.id)?" · 선택":""}</small><b>{grams(plan.water.bypass)}</b></div>}{plan.water.ice!==undefined&&<div><small>얼음</small><b>{iceText(plan.water)}</b></div>}{recipe.recommendedRoast&&<div><small>추천 배전도</small><b>{recipe.recommendedRoast.display}</b></div>}</div>
+          <div className="metrics"><div><small>추출수</small><b>{plan.water.brew}g</b></div><div><small>추출 비율</small><b>1:{(plan.water.brew/plan.dose).toFixed(2)}</b></div><div className={"water-temperature"+(temperatureLines(plan.temperature.display).length>1||plan.temperature.display.length>18?" wide":"")}><small>물 온도</small><div className="temperature-values">{temperatureLines(plan.temperature.display).map((line,i)=><b key={i}>{line}</b>)}</div></div>{plan.water.bypass!==undefined&&<div><small>후가수{optionalBypass.has(recipe.id)?" · 선택":""}</small><b>{grams(plan.water.bypass)}</b></div>}{plan.water.ice!==undefined&&<div><small>얼음</small><b>{iceText(plan.water)}</b></div>}{recipe.recommendedRoast&&<div><small>추천 배전도</small><b>{recipe.recommendedRoast.display}</b></div>}</div>
           <p className="muted">{total.amount!==null&&<><b>{total.label} {total.amount}</b><br/></>}{total.note}</p>
           {plan.adjustment&&<p className="reference">원두량에 맞춰 물의 양을 조절했습니다. {brewInstruction(plan.adjustment)}</p>}
         </section>
