@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { recipes } from "../src/data/recipes/catalog.ts";
 import { createBrewPlan } from "../src/features/recipes/recipe.ts";
-import { LIBRARY_KEY,emptyLibrary,validGrind,parseGrindInput,parseLibrary,toggleFavorite,setPersonalGrind,sortFavorites,saveLibrary,reconcileOrder,moveOrder,setRecipeOrder } from "../src/features/library/personalLibrary.ts";
+import { LIBRARY_KEY,emptyLibrary,validGrind,parseGrindInput,parseLibrary,toggleFavorite,setPersonalGrind,sortFavorites,saveLibrary,reconcileOrder,moveOrder,setRecipeOrder,moveVisibleOrder } from "../src/features/library/personalLibrary.ts";
 test("favorites prioritize stable recipe IDs without duplicating or mutating the catalog",()=>{
  const list=[...recipes],r=list.at(-1),l=toggleFavorite(emptyLibrary(),r.id);
  assert.equal(sortFavorites(list,l,false)[0].id,r.id);
@@ -64,4 +64,11 @@ test("custom order overrides favorite grouping, filters retain relative order, r
  const restored=setRecipeOrder(l,null,recipes);
  assert.equal(sortFavorites(recipes,restored,false)[0].id,last);
  assert.deepEqual(restored.grinds,l.grinds);assert.deepEqual(restored.favorites,l.favorites);
+});
+
+test("filtered drag moves only visible slots and leaves hidden recipes in place",()=>{
+ const full=["a","hidden1","b","hidden2","c","hidden3"];
+ assert.deepEqual(moveVisibleOrder(full,["a","b","c"],"a","c"),["b","hidden1","c","hidden2","a","hidden3"]);
+ assert.deepEqual(moveVisibleOrder(full,["a","b","c"],"a","hidden1"),full);
+ assert.deepEqual(moveVisibleOrder(full,["a"],"a","a"),full);
 });
