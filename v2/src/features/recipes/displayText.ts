@@ -43,3 +43,9 @@ export function brewInstruction(text:string):string{
   .replaceAll("변경 도징은 앱 표시량 참조","원두량을 바꿨다면 화면에 표시된 양 사용")
   .replaceAll("도징","원두량");
 }
+
+// A slash between roast-specific temperatures or an arrow between stages marks
+// a meaningful line boundary. Preserve all qualifiers and temperature values.
+export function temperatureLines(display:string):string[]{
+ return display.split(/\s+(?:\/|→)\s+/u).map(line=>line.trim()).filter(Boolean);
+}
