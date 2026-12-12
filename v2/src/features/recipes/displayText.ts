@@ -44,8 +44,7 @@ export function brewInstruction(text:string):string{
   .replaceAll("도징","원두량");
 }
 
-// A slash between roast-specific temperatures or an arrow between stages marks
-// a meaningful line boundary. Preserve all qualifiers and temperature values.
+// Split roast-specific values or extraction stages at meaningful boundaries.
 export function temperatureLines(display:string):string[]{
  return display.split(/\s+(?:\/|→)\s+/u).map(line=>line.trim()).filter(Boolean);
 }
