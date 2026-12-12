@@ -1,63 +1,27 @@
 {
-  "name": "coffee-recipe-brew-timer",
-  "version": "0.1.0",
+  "name": "brew-desk-v2",
+  "version": "0.2.0",
   "private": true,
-  "packageManager": "pnpm@11.7.0",
+  "type": "module",
   "engines": {
     "node": ">=22.13.0"
   },
-  "imports": {
-    "#barista-recipe-matcher": "./lib/recommendation/baristaRecipeMatcher.ts",
-    "#barista-recipe-recommendation": "./lib/recommendation/baristaRecipeApply.ts",
-    "#barista-recipes": "./data/expandedBaristaRecipes.ts",
-    "#brew-session-clock": "./lib/timer/brewSessionClock.ts",
-    "#k-ultra-official-range": "./lib/recommendation/kUltraOfficialRange.ts",
-    "#origin-region-matching": "./lib/recommendation/originRegionMatching.ts",
-    "#ranking-boost": "./lib/recommendation/rankingBoost.ts"
-  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "build:github": "next build",
-    "start": "next start",
-    "dev:vinext": "vinext dev",
-    "build:vinext": "vinext build",
-    "start:vinext": "vinext start",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "typecheck": "tsc --noEmit --pretty false",
-    "test": "node scripts/run-tests.mjs",
-    "validate:static-export": "node --experimental-strip-types scripts/validate-static-export.mjs",
-    "validate:recipe-content": "node --experimental-strip-types scripts/validate-recipe-content.mjs",
-    "db:generate": "drizzle-kit generate",
-    "write:recipe-manifest": "node --experimental-strip-types scripts/write-recipe-manifest.mjs",
-    "validate:live-deployment": "node --experimental-strip-types scripts/validate-live-deployment.mjs",
-    "test:e2e": "node --experimental-strip-types e2e/catalog-flow.mjs && node --experimental-strip-types e2e/storage-migration-flow.mjs && node --experimental-strip-types e2e/timer-scaling-flow.mjs && node --experimental-strip-types e2e/timer-reload-flow.mjs && node --experimental-strip-types e2e/mobile-navigation-flow.mjs && node --experimental-strip-types e2e/mobile-recipe-single-line-flow.mjs && node --experimental-strip-types e2e/custom-recipe-flow.mjs && node --experimental-strip-types e2e/recommendation-flow.mjs && node --experimental-strip-types e2e/recipe-order-flow.mjs && node --experimental-strip-types e2e/default-recipe-runtime-matrix-flow.mjs"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build --base=./",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:browser": "node tests/browser-smoke.mjs"
   },
   "dependencies": {
-    "drizzle-orm": "0.45.2",
-    "lucide-react": "^1.21.0",
-    "next": "16.2.6",
     "react": "19.2.6",
     "react-dom": "19.2.6"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.37.1",
-    "@tailwindcss/postcss": "4.2.1",
-    "@types/node": "22.19.19",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "6.0.2",
-    "@vitejs/plugin-rsc": "0.5.26",
-    "drizzle-kit": "0.31.10",
-    "eslint": "9.39.4",
-    "eslint-config-next": "16.2.6",
-    "playwright": "1.55.0",
-    "react-server-dom-webpack": "19.2.6",
-    "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
-    "vinext": "0.0.50",
-    "vite": "8.0.13",
-    "wrangler": "4.92.0"
-  },
-  "type": "module"
+    "vite": "8.4.2",
+    "playwright": "1.55.1"
+  }
 }

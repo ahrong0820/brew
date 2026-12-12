@@ -1,182 +1,51 @@
-# Brew Desk
+# Brew Desk 2.0 — 레시피 선택 및 추출 타이머 (실사용 기능)
 
-스페셜티 커피 브루잉 레시피를 탐색하고, 원두·장비·맛 목표에 맞는 레시피를 추천받아 타이머로 실행하고 결과를 기록하는 정적 웹 애플리케이션입니다.
-
-- 운영 사이트: `https://ahrong0820.github.io/brew/`
-- 저장소: `ahrong0820/brew`
-- 배포 방식: Next.js static export → GitHub Pages
-- 사용자 데이터: 브라우저 Local Storage / Session Storage
-
-## 주요 기능
-
-- 검증 상태가 표시된 기본·바리스타 레시피 카탈로그
-- 원두, 드리퍼, 그라인더, 배전도, 맛 목표 기반 추천
-- 추천 근거와 적용 규칙 추적
-- 단계별 브루잉 타이머, 일시정지·재개·새로고침 복원
-- 추출 속도와 관능 결과 기록
-- 원두별 현재 베스트 및 다음 추출 조정
-- 나만의 레시피 생성·저장·격리 복구
-- 모바일 전용 내비게이션과 도구 패널
-
-## 기술 스택
-
-- Next.js 16.2
-- React 19.2
-- TypeScript 5.9
-- pnpm 11.7
-- Tailwind CSS 4
-- Node.js 22.13 이상
-- Playwright 1.55 기반 정적 배포 E2E
-
-주 개발·빌드·GitHub Pages 운영 경로는 Next.js로 통일합니다. `vinext`와 Vite/Cloudflare 설정은 `.openai/hosting.json`을 사용하는 보조 호스팅 경로를 위해 명시적으로 유지합니다.
+독립형 Brew Desk 2.0 Vite/React 앱이다. 기존 `ahrong0820/brew`의 검증된 v2 소스에서 이전했다. 원본 레시피 및 계산, 저장 키는 유지한다.
 
 ## 로컬 실행
 
-```bash
-corepack enable
-pnpm install --frozen-lockfile
-pnpm dev
+Node.js 22.13 이상:
+```sh
+npm ci
+npm run dev
 ```
 
-기본 개발 서버는 운영 빌드와 같은 Next.js를 사용합니다. 일반 Next.js production build도 다음과 같이 실행합니다.
-
-```bash
-pnpm build
-pnpm start
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run test:browser
 ```
 
-Vinext 기반 보조 호스팅 경로를 확인해야 할 때만 별도 스크립트를 사용합니다.
+직접 의존성과 전이 의존성은 package-lock.json으로 고정한다. npm ci로 재현 가능한 설치를 수행한다. 2026-12-12 보안 점검에서 Vite 8.0.13 및 Playwright 1.55.0 관련 높은 위험도 경고 두 패키지를 확인해 Vite 8.4.2 / Playwright 1.55.1로 갱신했다. 갱신된 CI 48892712713의 npm audit는 알려진 취약점 0개를 보고했다. 향후 CI에서 전체 및 운영 의존성 감사를 모두 수행하고 경고 발생 시 배포용 빌드 검증을 실패 처리한다. 이는 알려진 npm 취약점 기준이며 전체 앱 보안의 보증은 아니다.
 
-```bash
-pnpm dev:vinext
-pnpm build:vinext
-pnpm start:vinext
-```
+## 구현 범위
 
-GitHub Pages와 같은 정적 산출물을 확인하려면 다음 명령을 사용합니다.
+- 18개 고유 ID의 레시피 카탈로그. 검색, HOT/ICE, 드리퍼 필터, 원본별 HOT/ICE 전환.
+- 원본/변경 도징, 추출수, 후가수, 얼음량, 온도, 비율 표시. 고정 다인분 도징은 변경 금지.
+- K-Ultra 비접촉 영점, 기본형 Encore, E80. 개인값/실사용/직접 추천/환산·추정, 영점 미확인 외부값 및 근거 표시. 미확인값을 자동 계산하지 않음.
+- 실제 경과 시간 기반 타이머(단순 tick 횟수 누적 아님), 일시정지/재개/초기화. 준비 단계 확인 후 시작.
+- 0초 즉시 동작과 같은 시각의 영점 단계는 순서대로 표시, 저울 표시와 실제 누적 물량 분리. 원본 안내의 하드코딩된 수치와 변경 도징 계산값은 분리 표시.
+- 목표 시간 도달로 자동 종료하지 않음. 마지막 타임라인 단계 시작 이후 수동 종료, 484는 드리퍼 분리, 악마의 레시피는 추출 종료 확인, 기타는 실제 배수 완료 확인. 수동 후가수/급랭/마무리 단계 분리. 선택 희석은 생략 가능.
+- 기존 계산 정책(누적 반올림, 비례 얼음 최소량, 미지정 질량, 참고 온도 등) 유지.
+- 모바일/데스크톱 반응형. Screen Wake Lock 지원 환경에서 추출 중 및 후처리 화면 유지, 일시정지/완료/이탈 때 해제. 백그라운드 복귀 시 다시 요청. OS/브라우저 제한을 표시.
+- 단계가 바뀔 때 짧은 1회 알림, 목표 도달 때 2회 알림. Web Audio는 시작/계속/소리 확인의 사용자 동작으로 활성화. 백그라운드에서 지나간 알림을 연속 재생하지 않는다. 새로고침 후에는 소리 확인 또는 계속을 눌러 활성화. 목표 도달은 종료가 아님.
+- sessionStorage의 v2 전용 키로 같은 탭의 새로고침을 복원(레시피 ID 및 revision 일치, 도징·준비 확인·타이머 상태·후처리 순서 검증). 실행 상태는 Date.now 기준으로 새로고침 동안의 시간 포함, 일시정지/후처리 상태는 시간 고정. 시스템 시계 변경 영향 가능. 잘못된 데이터/이전 revision은 복원하지 않는다. 목록으로 이동 시 세션 제거. 탭 종료 후 복원은 보장하지 않는다.
+- localStorage v2 전용 키로 그라인더, 화면 유지, 알림음 환경설정 저장. 기존 앱 저장소는 읽거나 변경하지 않는다. 별도의 v2 라이브러리 키로 즐겨찾기와 레시피 ID·그라인더별 개인 분쇄도 저장. HOT/ICE는 별도 ID로 관리, 즐겨찾기는 상단 우선 및 전용 필터, 개인값은 기존 참고값보다 우선 표시하고 초기화 시 기존 참고값 복원. 추출 중 편집 잠금, 완료 후 편집 가능. K-Ultra 소수 첫째 자리, Encore 0~40 정수, E80 정수 입력. K-Ultra/E80은 0~999의 입력 방어 범위이며 기계의 실제 조절 가능 범위를 뜻하지 않는다. 브라우저별 저장, 탭 간 동기화·기기 간 동기화 미지원. 기존 앱 데이터 이관은 사용자와 합의하여 생략하고 기존 저장 데이터는 삭제하지 않는다.
 
-```bash
-GITHUB_PAGES=true \
-NEXT_PUBLIC_BASE_PATH=/brew \
-NEXT_PUBLIC_DEPLOYMENT_SHA=0000000000000000000000000000000000000000 \
-pnpm build:github
-```
+- 레시피 목록은 드리퍼·이름·즐겨찾기 하트·목표 시간·오른쪽 드래그 손잡이가 있는 한 줄 목록. 별도 순서 편집 창이나 위·아래 버튼 없이 터치/마우스로 손잡이를 이동해 놓으면 즉시 브라우저에 저장한다. 손잡이 키보드 방향키도 지원. 필터를 적용한 경우 보이는 레시피만 이동하며 숨겨진 레시피의 위치는 유지한다. 개인 순서가 즐겨찾기 우선보다 우선하며 기본 순서 복원 시 즐겨찾기 우선으로 복귀한다. 기존 즐겨찾기 및 분쇄도 보존, 새 레시피는 마지막에 추가. 이전 운영 버전의 저장값은 이관하지 않는다.
 
-정적 검증에는 40자리 SHA와 배포 메타데이터가 필요합니다. CI에서는 워크플로가 `public/deployment.json`, immutable deployment marker, `public/recipe-manifest.json`을 먼저 생성합니다.
+## 검증 및 배포
 
-## 품질 검증
+- `npm ci`, 전체/운영 의존성 감사, 단위 테스트, TypeScript 검사, Vite 빌드, Chromium 모바일 및 PC 스모크 테스트를 수행한다.
+- GitHub Actions는 PR과 main에서 검증하고, main에서 모든 검증 성공 후에만 GitHub Pages에 배포한다.
+- 신규 저장소 `ahrong0820/brew-v2`의 Settings → Pages → Build and deployment → Source를 GitHub Actions로 지정한다.
+- 예정 URL: https://ahrong0820.github.io/brew-v2/
+- 같은 HTTPS origin의 기존 /brew/v2/와 localStorage 키를 유지하므로 같은 브라우저의 즐겨찾기·순서·개인 분쇄도·환경설정은 공유된다. 서로 다른 기기에는 자동 이전되지 않으며 열린 추출 세션의 이동은 보장하지 않는다.
+- 기존 저장소 및 기존 URL은 새 사이트 검증과 별도 전환 결정 전까지 그대로 유지한다. 원본 출처 링크는 이전 저장소의 검증 문서도 계속 가리킨다.
 
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-```
+## 이전 기준
 
-PR CI와 운영 배포 CI는 다음 순서로 실행됩니다.
-
-1. lockfile 기반 의존성 고정 설치
-2. ESLint
-3. TypeScript typecheck
-4. Node 테스트 전체 실행
-5. 배포 메타데이터와 레시피 manifest 생성
-6. GitHub Pages static export
-7. static export 구조·SHA·카탈로그 검증
-8. 고정된 Playwright로 Chromium E2E
-9. 운영 배포 후 다중 응답 안정성 검증
-
-Playwright `1.55.0`은 `devDependencies`와 `pnpm-lock.yaml`에 고정되어 있습니다. CI는 실행 중 `package.json`이나 lockfile을 수정하지 않습니다. 로컬 E2E를 처음 실행할 때는 브라우저 바이너리만 설치합니다.
-
-```bash
-pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
-pnpm test:e2e
-```
-
-## 디렉터리 구조
-
-```text
-app/                    React UI와 클라이언트 상호작용
-data/                   기본 레시피, 바리스타 레시피, 출처 레지스트리
-lib/recommendation/     추천·랭킹·조정 규칙
-lib/recipes/            카탈로그, 저장소 마이그레이션, 런타임 검증
-lib/storage/            버전 저장소와 데이터 무결성 복구
-lib/timer/              탭 단위 타이머 상태
-lib/types/              공용 도메인 타입
-scripts/                빌드·배포·manifest 검증
-e2e/                    Playwright 브라우저 시나리오
-test/                   Node 테스트
-docs/                   설계와 출처 감사 문서
-```
-
-기본 UI 레시피의 단일 진입점은 `data/defaultRecipes.ts`이며 실제 기본 레시피 메타데이터는 default recipe registry에서 파생됩니다. `app/page.tsx` 안에 별도 레시피 카탈로그를 두지 않습니다.
-
-## 레시피 데이터 정책
-
-- 공식 출처로 확인된 값과 앱 시작값을 구분합니다.
-- 출처에서 확인하지 못한 실행 변수는 단순히 “미확인”으로 끝내지 않습니다.
-- 실행 가능한 앱 시작값을 제공할 경우 `temperature.status = "app-default"`와 설명을 함께 저장합니다.
-- 삭제·대체된 기본 레시피 ID는 catalog migration 규칙에서 관리합니다.
-- 운영 배포의 정확한 레시피 ID, 이름, 개수는 `recipe-manifest.json`으로 검증합니다.
-
-출처 감사 문서는 `docs/source-audits/`에 있습니다.
-
-## 브라우저 저장소
-
-### Local Storage
-
-| 키 | 용도 |
-|---|---|
-| `coffee-recipe-favorites` | 즐겨찾기 레시피 ID |
-| `coffee-custom-recipes` | 나만의 레시피 |
-| `coffee-custom-recipes-quarantine.v1` | 검증 실패 사용자 레시피 격리 |
-| `brew.beans.v1` | 원두 목록 |
-| `brew.grinderProfiles.v1` | 그라인더 프로필 |
-| `brew.beanBrewProfiles.v1` | 원두별 추출 프로필 |
-| `brew.brewSessions.v1` | 추출 기록 |
-| `brew.userPreferences.v1` | 사용자 설정 |
-
-### Session Storage
-
-| 키 | 용도 |
-|---|---|
-| `brew.activeRecommendationSession.v1` | 현재 탭의 진행 중인 타이머 |
-
-저장된 기본 레시피 ID는 앱 시작 시 마이그레이션됩니다. 한 키의 JSON이 손상되어도 다른 키의 마이그레이션은 계속 진행됩니다. 사용자 레시피는 공용 런타임 스키마를 통과한 항목만 로드되며, 거부된 값은 최대 50개까지 격리됩니다.
-
-## GitHub Pages 배포
-
-`main` push 시 `.github/workflows/deploy-pages.yml`이 실행됩니다.
-
-배포 검증은 다음 응답이 동일한 커밋을 가리키는지 확인합니다.
-
-- 기본 운영 URL
-- cache-busting query URL
-- `index.html` URL
-- `deployment.json`
-- `deployments/<SHA>.json`
-- `recipe-manifest.json`
-- HTML이 참조하는 JavaScript·CSS asset
-
-모든 조건이 두 번 연속 일치해야 `github-pages/live-verification` 상태가 성공합니다.
-
-## 개발 규칙
-
-- 기능별 브랜치를 사용합니다.
-- `main`에 직접 작업하지 않습니다.
-- UI 레시피를 추가하거나 변경할 때는 default recipe registry, 카탈로그 manifest, 출처 레지스트리, 관련 테스트를 함께 갱신합니다.
-- Local Storage 형식을 변경하면 마이그레이션과 손상 데이터 테스트를 추가합니다.
-- 타이머·추천·모바일 UI 변경은 Playwright 시나리오를 통과해야 합니다.
-- 공개 레시피의 확인되지 않은 수치를 공식값처럼 표시하지 않습니다.
-
-## 자주 쓰는 명령
-
-```bash
-pnpm dev
-pnpm build
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build:github
-pnpm test:e2e
-pnpm db:generate
-```
+- 원본 저장소: https://github.com/ahrong0820/brew
+- 이전 기준 소스: fbe5b90020fa1d9b9585bae40ce69be6d21c8478
+- 배포 및 코드 검증이 완료된 v2 소스의 스냅샷. 독립 저장소에서는 이후 변경을 별도로 관리한다.
