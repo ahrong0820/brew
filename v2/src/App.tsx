@@ -7,9 +7,10 @@ import { finishExtraction, formatTime, initialClock, nextPost, partition, pause,
 import { SESSION_KEY, PREFERENCES_KEY, defaultPreferences, parsePreferences, parseSession, saveSession, clearSession } from "./features/timer/session.ts";
 import type { Preferences, Session } from "./features/timer/session.ts";
 import { useWakeLock, useStageSound } from "./features/timer/useBrewAssist.ts";
-import { LIBRARY_KEY, emptyLibrary, parseLibrary, parseGrindInput, saveLibrary, sortFavorites, toggleFavorite, setPersonalGrind } from "./features/library/personalLibrary.ts";
+import { LIBRARY_KEY, emptyLibrary, parseLibrary, parseGrindInput, saveLibrary, sortFavorites, toggleFavorite, setPersonalGrind, setRecipeOrder } from "./features/library/personalLibrary.ts";
 import type { PersonalLibrary } from "./features/library/personalLibrary.ts";
-type LibraryProps={library:PersonalLibrary;onFavorite:(id:string)=>void;onGrind:(id:string,g:Grinder,n:number|null)=>boolean;libraryError:string};
+import {RecipeOrderDialog} from "./features/library/RecipeOrderDialog.tsx";
+type LibraryProps={library:PersonalLibrary;onFavorite:(id:string)=>void;onGrind:(id:string,g:Grinder,n:number|null)=>boolean;libraryError:string;onOrder:(ids:string[]|null)=>boolean};
 
 const grinderNames: Record<Grinder,string>={"k-ultra-no-rub":"K-Ultra · 비접촉 영점",encore:"Baratza Encore",e80:"Holzklotz E80"};
 const brewerNames:Record<Recipe["brewer"],string>={v60:"V60",neo:"NEO",clever:"클레버",switch:"스위치","neo-switch":"NEO 스위치",other:"기타 드리퍼"};
@@ -57,17 +58,19 @@ function StepInfo({step,plan}:{step:ScaledStep;plan:BrewPlan}){
     <p>{step.cue}</p>{plan.scaled&&<small className="muted">안내 문구는 원본 기준입니다. 계량은 위 계산값을 따르세요.</small>}
   </div>;
 }
-function Catalog({onSelect,library,onFavorite,libraryError}:{onSelect:(r:Recipe)=>void}&LibraryProps){
+function Catalog({onSelect,library,onFavorite,libraryError,onOrder}:{onSelect:(r:Recipe)=>void}&LibraryProps){
   const [filter,setFilter]=useState<RecipeFilter>({search:"",style:"all",brewer:"all"});
   const [onlyFavorites,setOnlyFavorites]=useState(false);
+  const [editingOrder,setEditingOrder]=useState(false);
   const list=sortFavorites(filterRecipes(filter),library,onlyFavorites);
   return <main className="shell"><header className="page-head"><div><span className="eyebrow">BREW DESK / 2.0</span><h1>레시피</h1><p>원본 레시피에서 시작하는 나만의 브루잉</p></div><span className="count">{recipes.length} recipes</span></header>
     <section className="filters" aria-label="레시피 필터">
       <label className="sr-only" htmlFor="search">레시피 검색</label><input id="search" type="search" placeholder="레시피, 바리스타, 드리퍼 검색" value={filter.search} onChange={e=>setFilter({...filter,search:e.target.value})}/>
       <div className="filter-row"><div className="segments" aria-label="음료 종류">{(["all","hot","iced"] as const).map(s=><button key={s} type="button" aria-pressed={filter.style===s} onClick={()=>setFilter({...filter,style:s})}>{s==="all"?"전체":s==="hot"?"HOT":"ICE"}</button>)}</div><label className="sr-only" htmlFor="brewer">드리퍼</label><select id="brewer" value={filter.brewer} onChange={e=>setFilter({...filter,brewer:e.target.value as RecipeFilter["brewer"]})}><option value="all">모든 드리퍼</option>{Object.entries(brewerNames).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></div>
-    <label className="favorite-filter"><input type="checkbox" checked={onlyFavorites} onChange={e=>setOnlyFavorites(e.target.checked)}/>즐겨찾기만 보기 ({library.favorites.length})</label></section>{libraryError&&<p role="alert" className="reference">{libraryError}</p>}<p className="list-caption" aria-live="polite">{list.length}개 레시피</p>
+    <div className="order-toolbar"><label className="favorite-filter"><input type="checkbox" checked={onlyFavorites} onChange={e=>setOnlyFavorites(e.target.checked)}/>즐겨찾기만 보기 ({library.favorites.length})</label><button type="button" onClick={()=>setEditingOrder(true)}>레시피 순서</button></div></section>{libraryError&&<p role="alert" className="reference">{libraryError}</p>}<p className="list-caption" aria-live="polite">{list.length}개 레시피</p>
     <div className="recipe-grid">{list.map(r=><div key={r.id} className="recipe-item"><button type="button" className="recipe-card" data-recipe-id={r.id} onClick={()=>onSelect(r)}><div className="card-top"><span className={"style-pill "+r.style}>{r.style==="hot"?"HOT":"ICE"}</span><span>{brewerNames[r.brewer]}</span></div><h2>{r.name}</h2><span className="muted">{r.barista}</span><div className="card-meta"><span>{r.dose}g / {r.water.brew}g</span><span>{formatTime(r.timing.targetSeconds)}</span><span className="arrow" aria-hidden="true">→</span></div>{r.temperature.status==="app-default"&&<small className="reference">참고 온도 적용</small>}</button><button type="button" className="favorite-star" aria-label={r.name+" 즐겨찾기"} aria-pressed={library.favorites.includes(r.id)} onClick={()=>onFavorite(r.id)}>{library.favorites.includes(r.id)?"★":"☆"}</button></div>)}</div>
     {!list.length&&<p className="empty">{onlyFavorites?"조건에 맞는 즐겨찾기가 없습니다.":"검색 결과가 없습니다. 검색어 또는 필터를 변경하세요."}</p>}
+    {editingOrder&&<RecipeOrderDialog ordered={sortFavorites(recipes,library,false)} custom={!!library.order} onSave={onOrder} onClose={()=>setEditingOrder(false)}/>}
     <footer>원본 레시피 · 분쇄도 출처 구분 · 자동 추천 없음</footer>
   </main>;
 }
@@ -159,7 +162,7 @@ export function App(){
   const [library,setLibrary]=useState<PersonalLibrary>(()=>{try{return parseLibrary(localStorage.getItem(LIBRARY_KEY),recipes);}catch{return emptyLibrary();}});
   const [libraryError,setLibraryError]=useState("");
   const commitLibrary=(next:PersonalLibrary)=>{try{if(saveLibrary(localStorage,next)){setLibrary(next);setLibraryError("");return true;}}catch{}setLibraryError("개인 설정을 저장하지 못했습니다. 브라우저 저장소를 확인하세요.");return false;};
-  const libraryProps:LibraryProps={library,libraryError,onFavorite:id=>{commitLibrary(toggleFavorite(library,id));},onGrind:(id,g,n)=>commitLibrary(setPersonalGrind(library,id,g,n))};
+  const libraryProps:LibraryProps={library,libraryError,onFavorite:id=>{commitLibrary(toggleFavorite(library,id));},onGrind:(id,g,n)=>commitLibrary(setPersonalGrind(library,id,g,n)),onOrder:ids=>commitLibrary(setRecipeOrder(library,ids,recipes))};
   const select=(r:Recipe|null)=>{try{clearSession(sessionStorage);}catch{}setSnapshot(null);setRecipe(r);window.scrollTo({top:0,behavior:"instant"});};
   return recipe?<Brew {...libraryProps} key={recipe.id} recipe={recipe} preferences={preferences} setPreferences={setPreferences} snapshot={snapshot} onBack={()=>select(null)} onVariant={select}/>:<Catalog {...libraryProps} onSelect={select}/>;
 }
