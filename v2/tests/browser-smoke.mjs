@@ -33,6 +33,10 @@ try{
  await page.locator("[data-recipe-id]").first().waitFor();
  assert.equal(await page.locator("[data-recipe-id]").count(),18);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const density=await page.locator(".recipe-list .recipe-item").evaluateAll(rows=>rows.map(row=>({height:row.getBoundingClientRect().height,handleHeight:row.querySelector(".order-handle").getBoundingClientRect().height,handleWidth:row.querySelector(".order-handle").getBoundingClientRect().width,titleFits:row.querySelector("h2").scrollHeight<=row.querySelector("h2").clientHeight+1})));
+ assert.ok(density.every(r=>r.height>=59&&r.handleHeight>=44&&r.handleWidth>=44&&r.titleFits));
+ assert.ok(density.filter(r=>r.height<=72).length>=12,"Most rows should remain compact; long titles can wrap");
+ console.log("Catalog row heights:",density.map(r=>Math.round(r.height)).join(", "));
  const star=page.locator(".recipe-item").filter({has:page.locator('[data-recipe-id="tetsu-neo-2026"]')}).locator(".favorite-star");
  await star.click();
  assert.equal(await star.getAttribute("aria-pressed"),"true");
