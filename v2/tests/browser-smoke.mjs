@@ -94,6 +94,16 @@ try{
   assert.equal(await touchRows.nth(2).getAttribute("data-order-id"),firstId);
   assert.ok(await touchPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }finally{await touchPage.close();}
+ await page.locator('[data-recipe-id="tetsu-46"]').click();
+ const temperature=page.locator(".water-temperature");
+ assert.deepEqual(await temperature.locator("b").allTextContents(),["약배전 약 93℃","중배전 약 88℃","강배전 약 83℃"]);
+ for(const width of [320,360,390,1280]){
+  await page.setViewportSize({width,height:844});
+  assert.equal(await temperature.evaluate(e=>getComputedStyle(e).gridColumn),"1 / -1");
+  assert.ok(await temperature.locator("b").evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height<=parseFloat(getComputedStyle(e).lineHeight)+1)),"Each roast temperature must fit a single line");
+ }
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole("button",{name:"← 레시피"}).click();
  await page.getByRole("searchbox",{name:"레시피 검색"}).fill("10푸어");
  assert.equal(await page.locator("[data-recipe-id]").count(),1);
  await page.locator('[data-recipe-id="tetsu-neo-2026"]').click();
