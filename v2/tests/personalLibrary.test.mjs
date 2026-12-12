@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { recipes } from "../src/data/recipes/catalog.ts";
 import { createBrewPlan } from "../src/features/recipes/recipe.ts";
-import { LIBRARY_KEY,emptyLibrary,validGrind,parseGrindInput,parseLibrary,toggleFavorite,setPersonalGrind,sortFavorites,saveLibrary } from "../src/features/library/personalLibrary.ts";
+import { LIBRARY_KEY,emptyLibrary,validGrind,parseGrindInput,parseLibrary,toggleFavorite,setPersonalGrind,sortFavorites,saveLibrary,reconcileOrder,moveOrder,setRecipeOrder } from "../src/features/library/personalLibrary.ts";
 test("favorites prioritize stable recipe IDs without duplicating or mutating the catalog",()=>{
  const list=[...recipes],r=list.at(-1),l=toggleFavorite(emptyLibrary(),r.id);
  assert.equal(sortFavorites(list,l,false)[0].id,r.id);
@@ -44,4 +44,24 @@ test("save to isolated key and surface blocked storage",()=>{
  assert.deepEqual(parseLibrary(map.get(LIBRARY_KEY),recipes),l);
  assert.equal(map.get("brew.grinderProfiles.v1"),"legacy");
  assert.equal(saveLibrary({setItem(){throw Error("blocked");}},l),false);
+});
+
+test("custom order overrides favorite grouping, filters retain relative order, reset preserves personal values",()=>{
+ const ids=recipes.map(r=>r.id),first=ids[0],last=ids.at(-1);
+ let l=toggleFavorite(emptyLibrary(),last);
+ l=setPersonalGrind(l,last,"k-ultra-no-rub",7.5);
+ assert.equal(sortFavorites(recipes,l,false)[0].id,last);
+ const next=moveOrder(ids,first,ids[2]);
+ assert.deepEqual(next.slice(0,3),[ids[1],ids[2],first]);
+ assert.deepEqual(moveOrder(next,"missing",first),next);
+ l=setRecipeOrder(l,next,recipes);
+ assert.deepEqual(sortFavorites(recipes,l,false).map(r=>r.id),next);
+ assert.deepEqual(sortFavorites(recipes.filter(r=>[first,last].includes(r.id)),l,false).map(r=>r.id),[first,last]);
+ assert.deepEqual(sortFavorites(recipes,l,true).map(r=>r.id),[last]);
+ assert.deepEqual(parseLibrary(JSON.stringify(l),recipes),l);
+ assert.deepEqual(reconcileOrder([last,last,"unknown",1],ids),[last,...ids.filter(id=>id!==last)]);
+ assert.deepEqual(reconcileOrder([last],["new",last]),[last,"new"]);
+ const restored=setRecipeOrder(l,null,recipes);
+ assert.equal(sortFavorites(recipes,restored,false)[0].id,last);
+ assert.deepEqual(restored.grinds,l.grinds);assert.deepEqual(restored.favorites,l.favorites);
 });
