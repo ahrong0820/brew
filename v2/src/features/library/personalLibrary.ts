@@ -54,6 +54,14 @@ export function moveOrder(order:readonly string[],id:string,target:string):strin
  if(from<0||to<0||from===to)return [...order];
  const next=[...order];next.splice(from,1);next.splice(to,0,id);return next;
 }
+// Reorder only visible slots; hidden recipes keep their positions.
+export function moveVisibleOrder(full:readonly string[],visible:readonly string[],id:string,target:string):string[]{
+ const visibleSet=new Set(visible);
+ const orderedVisible=full.filter(x=>visibleSet.has(x));
+ const moved=moveOrder(orderedVisible,id,target);
+ let i=0;
+ return full.map(x=>visibleSet.has(x)?moved[i++]:x);
+}
 export function setRecipeOrder(l:PersonalLibrary,order:readonly string[]|null,recipes:readonly Recipe[]):PersonalLibrary{
  const next={...l};
  if(order===null)delete next.order;
