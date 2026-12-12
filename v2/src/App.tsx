@@ -39,14 +39,13 @@ function PersonalGrindEditor({grinder,value,disabled,onSave}:{grinder:Grinder;va
 function GrinderPanel({plan,grinder,setGrinder,disabled,editDisabled,personal,onSave}:{plan:BrewPlan;grinder:Grinder;setGrinder:(g:Grinder)=>void;disabled:boolean;editDisabled:boolean;personal:number|undefined;onSave:(n:number|null)=>boolean}){
   const ref=plan.grind.references[grinder];
   return <section className="panel"><div className="section-heading"><h2>분쇄도</h2><label className="sr-only" htmlFor="grinder">그라인더</label><select id="grinder" value={grinder} disabled={disabled} onChange={e=>setGrinder(e.target.value as Grinder)}>{Object.entries(grinderNames).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></div>
-    <div className="grind-main"><span className="eyebrow">{personal!==undefined?"내 저장값":ref?basis(ref):"참고 분쇄도"}</span><strong>{personal!==undefined?amount(personal,grinder==="k-ultra-no-rub"):ref?amount(ref.value,grinder==="k-ultra-no-rub"):"미확인"}</strong><small>{personal!==undefined?"내 분쇄도 · "+grinderNames[grinder]:ref?.calibration}</small></div>
+    <div className="grind-main"><span className="eyebrow">{personal!==undefined?"내 저장값":ref?basis(ref):"참고 분쇄도"}</span><strong>{personal!==undefined?amount(personal,grinder==="k-ultra-no-rub"):ref?amount(ref.value,grinder==="k-ultra-no-rub"):"미확인"}</strong><small>{personal!==undefined?grinderNames[grinder]:ref?.basis==="conversion"?"추정한 값입니다. 맛과 추출 시간에 맞춰 조절하세요.":ref?.basis==="usage"?"실제 사용 사례를 참고한 값입니다.":ref?"추천 출처를 아래에서 확인할 수 있습니다.":""}</small></div>
     {personal!==undefined&&<p className="muted">기존 참고값: {ref?amount(ref.value,grinder==="k-ultra-no-rub")+" · "+basis(ref):"미확인"}</p>}
     <PersonalGrindEditor key={plan.recipeId+":"+grinder} grinder={grinder} value={personal} disabled={editDisabled} onSave={onSave}/>
-    {ref?.note&&<p className="muted">{ref.note}</p>}
     {!ref&&<p className="muted">아직 이 그라인더의 참고값이 없습니다. 원본 분쇄도와 물이 빠지는 시간을 참고하세요.</p>}
-    <p><b>바리스타의 분쇄도 안내</b><br/>{plan.grind.original}</p>
-    {grinder==="k-ultra-no-rub"&&plan.grind.externalReferences?.map((r,i)=><div key={i} className="external"><b>다른 사용자 참고값 · 영점 다를 수 있음</b><strong>{amount(r.value,true)}</strong><small>{basis(r)} · {r.note}</small><SourceLinks sources={r.sources}/></div>)}
-    {ref&&<details><summary>분쇄도 출처</summary><SourceLinks sources={ref.sources}/></details>}
+    <p><b>바리스타의 분쇄도 안내</b><br/>{brewInstruction(plan.grind.original)}</p>
+    {grinder==="k-ultra-no-rub"&&plan.grind.externalReferences?.map((r,i)=><div key={i} className="external"><b>다른 사용자 참고값 · 영점 다를 수 있음</b><strong>{amount(r.value,true)}</strong><small>{basis(r)} · 같은 숫자라도 영점에 따라 분쇄도가 다를 수 있습니다.</small><details><summary>사용 사례 및 출처</summary><p className="muted">{r.calibration}</p>{r.note&&<p className="muted">{r.note}</p>}<SourceLinks sources={r.sources}/></details></div>)}
+    {ref&&<details><summary>분쇄도 출처 및 기준</summary><p className="muted">{ref.calibration}</p>{ref.note&&<p className="muted">{ref.note}</p>}<SourceLinks sources={ref.sources}/></details>}
   </section>;
 }
 function StepInfo({step,plan}:{step:ScaledStep;plan:BrewPlan}){
@@ -154,6 +153,7 @@ function Brew({recipe,preferences,setPreferences,snapshot,onBack,onVariant,libra
           {clock.phase==="post"&&post[clock.postIndex]&&<div className="active-step" aria-live="polite"><span className="eyebrow">마무리 {clock.postIndex+1}/{post.length}</span><h3>{brewInstruction(post[clock.postIndex].label)}</h3><StepInfo step={post[clock.postIndex]} plan={plan}/></div>}
           {clock.phase==="done"&&<div className="active-step"><h3>추출 완료</h3><p>총 추출 시간 {formatTime(elapsed)} · 원두 {plan.dose}g</p></div>}
           {plan.timing.note&&<p className="muted">{brewInstruction(plan.timing.note)}</p>}
+          {(clock.phase==="running"||clock.phase==="paused")&&view.canFinish&&completionLabel==="추출 완료"&&<p className="muted">물이 다 빠지면 추출 완료를 누르세요.</p>}
           <div className="timer-buttons">
             {ready&&<button className="primary" disabled={!preReady} onClick={()=>{void sound.unlock();act(n=>setClock(c=>start(c,n)));}}>추출 시작</button>}
             {clock.phase==="running"&&<button className="secondary" onClick={()=>act(n=>setClock(c=>pause(c,n)))}>일시정지</button>}
